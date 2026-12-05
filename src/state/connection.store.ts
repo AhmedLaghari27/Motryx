@@ -17,6 +17,8 @@ export const useConnectionStore = create<ConnectionStore>((set) => ({
   ...INITIAL_SNAPSHOT,
   attach: (manager) => {
     if (attached === manager) return; // already mirrored; do not restart discovery
+    // One adapter at a time. Disconnecting first, while still subscribed, clears its readings.
+    void attached?.disconnect();
     unsubscribe?.();
     attached = manager;
     set(manager.getSnapshot());

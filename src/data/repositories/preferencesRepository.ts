@@ -8,11 +8,13 @@ const schema = z.object({
   unitSystem: z.enum(['metric', 'imperial']),
   favorites: z.array(z.string()),
   dashboard: z.array(z.string()),
+  // Added in build 4b. The default keeps preferences saved by earlier builds valid.
+  lastAdapter: z.object({ id: z.string(), name: z.string().nullable() }).nullable().default(null),
 });
 
 export type Preferences = z.infer<typeof schema>;
 
-export const DEFAULT_PREFERENCES: Preferences = { version: 1, unitSystem: 'metric', favorites: [], dashboard: [] };
+export const DEFAULT_PREFERENCES: Preferences = { version: 1, unitSystem: 'metric', favorites: [], dashboard: [], lastAdapter: null };
 
 /** Missing, unreadable or invalid data gives the defaults, never a crash. */
 export async function loadPreferences(storage: KeyValueStorage): Promise<Preferences> {
