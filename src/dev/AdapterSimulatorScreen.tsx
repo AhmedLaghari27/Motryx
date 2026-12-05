@@ -12,6 +12,7 @@ const SCENARIOS: { id: SimScenario; label: string }[] = [
   { id: 'ignition-off', label: 'Ignition off' },
   { id: 'silent', label: 'Not an adapter' },
   { id: 'flaky', label: 'Flaky sensors' },
+  { id: 'faults', label: 'Fault codes' },
 ];
 
 const TARGET = { id: 'simulated', name: 'Simulated ELM327', kind: 'ble', simulated: true } as const;

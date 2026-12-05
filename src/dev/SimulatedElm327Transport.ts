@@ -10,7 +10,7 @@ import {
   type Unsubscribe,
 } from '@/core/obd/transports/Transport';
 
-export type SimScenario = 'healthy' | 'ignition-off' | 'silent' | 'flaky';
+export type SimScenario = 'healthy' | 'ignition-off' | 'silent' | 'flaky' | 'faults';
 
 export type SimOptions = {
   scenario?: SimScenario;
@@ -51,6 +51,8 @@ export class SimulatedElm327Transport implements Transport {
   private echo = true;
   private spaces = true;
   private searched = false;
+  private headers = false;
+  private cleared = false;
   private connectedAt = 0;
   private buffer = '';
   private inFlight: ReturnType<typeof setTimeout> | null = null;
@@ -66,6 +68,7 @@ export class SimulatedElm327Transport implements Transport {
   }
 
   setScenario(scenario: SimScenario): void {
+    this.cleared = false;
     this.options.scenario = scenario;
   }
 
@@ -86,6 +89,7 @@ export class SimulatedElm327Transport implements Transport {
     this.echo = true;
     this.spaces = true;
     this.searched = false;
+    this.headers = false;
     this.buffer = '';
   }
 
@@ -178,10 +182,48 @@ export class SimulatedElm327Transport implements Transport {
     return this.spaces ? `${parts.join(' ')} ` : parts.join('');
   }
 
+  /** CAN frames as shown with headers on: one engine unit at 7E8, split when over 7 bytes. */
+  private frames(data: number[]): string {
+    const line = (bytes: number[]) => `7E8${bytes.map((b) => b.toString(16).toUpperCase().padStart(2, '0')).join('')}`;
+    if (data.length <= 7) return line([data.length, ...data]);
+    const lines = [line([0x10 | (data.length >> 8), data.length & 0xff, ...data.slice(0, 6)])];
+    for (let i = 6, n = 1; i < data.length; i += 7, n++) lines.push(line([0x20 | (n % 16), ...data.slice(i, i + 7)]));
+    return lines.join('\r');
+  }
+
+  /** Fault-code requests. The "faults" scenario has codes until they are cleared. */
+  private diagnose(c: string): string | null {
+    if (!this.headers) return null;
+    const faulty = this.options.scenario === 'faults' && !this.cleared;
+    const codes = (service: number, list: number[][]) =>
+      this.frames([service, list.length, ...list.flat()]);
+    switch (c) {
+      case '0101':
+        return this.frames([0x41, 0x01, faulty ? 0x83 : 0x00, 0x07, 0x65, this.cleared ? 0x65 : 0x00]);
+      case '03':
+        return codes(0x43, faulty ? [[0x03, 0x01], [0x01, 0x71], [0x04, 0x20]] : []);
+      case '07':
+        return codes(0x47, faulty ? [[0x04, 0x42]] : []);
+      case '0A':
+        return codes(0x4a, []);
+      case '04':
+        this.cleared = true;
+        return this.frames([0x44]);
+      case '020200':
+        return this.frames([0x42, 0x02, 0x00, ...(faulty ? [0x03, 0x01] : [0, 0])]);
+      case '020500':
+        return faulty ? this.frames([0x42, 0x05, 0x00, 0x7b]) : 'NO DATA';
+      case '020C00':
+        return faulty ? this.frames([0x42, 0x0c, 0x00, 0x1a, 0xf8]) : 'NO DATA';
+    }
+    return c.startsWith('02') ? 'NO DATA' : null;
+  }
+
   private respond(command: string): string {
     const c = command.replace(/\s+/g, '').toUpperCase();
     switch (c) {
       case 'ATZ':
+        this.headers = false;
         this.echo = true;
         this.spaces = true;
         return '\r\rELM327 v1.5';
@@ -200,7 +242,11 @@ export class SimulatedElm327Transport implements Transport {
       case 'ATL0':
       case 'ATL1':
       case 'ATH0':
+        this.headers = false;
+        return 'OK';
       case 'ATH1':
+        this.headers = true;
+        return 'OK';
       case 'ATSP0':
         return 'OK';
       case 'ATDPN':
@@ -211,6 +257,9 @@ export class SimulatedElm327Transport implements Transport {
     if (c.startsWith('AT')) return '?';
 
     if (c.startsWith('01') && this.options.scenario === 'ignition-off') return 'SEARCHING...\rUNABLE TO CONNECT';
+
+    const diagnostic = this.diagnose(c);
+    if (diagnostic !== null) return diagnostic;
 
     const search = this.searched ? '' : 'SEARCHING...\r';
     const overrides = this.options.bitmaps;

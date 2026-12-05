@@ -8,6 +8,8 @@ export type ClientOptions = {
   resyncTimeoutMs?: number;
 };
 
+export type Send = (command: string, opts?: { timeoutMs?: number }) => Promise<CommandResult>;
+
 type Outcome = { kind: 'response'; raw: string } | { kind: 'timeout' } | { kind: 'closed' };
 
 const failed = (error: 'DISCONNECTED' | 'TIMEOUT'): CommandResult => ({ ok: false, error, lines: [] });
@@ -33,8 +35,23 @@ export class Elm327Client {
   }
 
   send(command: string, opts: { timeoutMs?: number } = {}): Promise<CommandResult> {
-    const timeoutMs = opts.timeoutMs ?? this.options.defaultTimeoutMs ?? 3000;
-    const job = this.chain.then(() => this.execute(command, timeoutMs));
+    return this.enqueue(() => this.execute(command, this.timeoutFor(opts)));
+  }
+
+  /**
+   * Runs several commands with nothing else in between, for work that changes adapter settings.
+   * Inside, use the given send: calling client.send() there would wait forever.
+   */
+  exclusive<T>(work: (send: Send) => Promise<T>): Promise<T> {
+    return this.enqueue(() => work((command, opts = {}) => this.execute(command, this.timeoutFor(opts))));
+  }
+
+  private timeoutFor(opts: { timeoutMs?: number }): number {
+    return opts.timeoutMs ?? this.options.defaultTimeoutMs ?? 3000;
+  }
+
+  private enqueue<T>(work: () => Promise<T>): Promise<T> {
+    const job = this.chain.then(work);
     this.chain = job.catch(() => undefined);
     return job;
   }
