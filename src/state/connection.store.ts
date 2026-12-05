@@ -5,6 +5,8 @@ import { bindTelemetry, unbindTelemetry } from '@/core/telemetry/instances';
 import { useDiscoveryStore } from './discovery.store';
 
 type ConnectionStore = ConnectionSnapshot & {
+  /** The attached manager, for features that need to send their own commands. */
+  manager: ConnectionManager | null;
   /** Mirror a manager's snapshots into the UI. Only one manager is attached at a time. */
   attach: (manager: ConnectionManager) => void;
   detach: () => void;
@@ -15,13 +17,14 @@ let attached: ConnectionManager | null = null;
 
 export const useConnectionStore = create<ConnectionStore>((set) => ({
   ...INITIAL_SNAPSHOT,
+  manager: null,
   attach: (manager) => {
     if (attached === manager) return; // already mirrored; do not restart discovery
     // One adapter at a time. Disconnecting first, while still subscribed, clears its readings.
     void attached?.disconnect();
     unsubscribe?.();
     attached = manager;
-    set(manager.getSnapshot());
+    set({ ...manager.getSnapshot(), manager });
     unsubscribe = manager.subscribe((snapshot) => set(snapshot));
     useDiscoveryStore.getState().bind(manager); // sensor discovery follows the connection
     bindTelemetry(manager); // so does polling
@@ -32,6 +35,6 @@ export const useConnectionStore = create<ConnectionStore>((set) => ({
     attached = null;
     useDiscoveryStore.getState().unbind();
     unbindTelemetry();
-    set(INITIAL_SNAPSHOT);
+    set({ ...INITIAL_SNAPSHOT, manager: null });
   },
 }));
