@@ -2,6 +2,7 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Icon, LoadingState, Screen } from '@/components';
+import { ConnectionScreen } from '@/features/connection/ConnectionScreen';
 import { CockpitScreen } from '@/features/cockpit/CockpitScreen';
 import { DiagnosticsScreen } from '@/features/diagnostics/DiagnosticsScreen';
 import { GarageScreen } from '@/features/garage/GarageScreen';
@@ -89,6 +90,7 @@ export function RootNavigator() {
         <>
           <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
           <Stack.Screen name="Settings" component={SettingsScreen} />
+          <Stack.Screen name="Connection" component={ConnectionScreen} options={{ title: 'Adapter' }} />
           <Stack.Screen
             name="VehicleForm"
             component={VehicleFormScreen}

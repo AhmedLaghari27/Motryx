@@ -13,7 +13,14 @@ export function HeaderActions() {
   const { colors } = useTheme();
   return (
     <View style={styles.row}>
-      <ConnectionBadge />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Adapter connection"
+        hitSlop={{ top: 10, bottom: 10 }}
+        onPress={() => navigation.navigate('Connection')}
+      >
+        <ConnectionBadge />
+      </Pressable>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Settings"

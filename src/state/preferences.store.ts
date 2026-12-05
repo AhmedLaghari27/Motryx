@@ -17,6 +17,7 @@ type PreferencesStore = {
   toggleFavorite: (sensorId: string) => void;
   /** Adds or removes a sensor on the cockpit dashboard. */
   toggleDashboard: (sensorId: string) => void;
+  setLastAdapter: (adapter: Preferences['lastAdapter']) => void;
 };
 
 export const usePreferencesStore = create<PreferencesStore>((set, get) => {
@@ -35,5 +36,6 @@ export const usePreferencesStore = create<PreferencesStore>((set, get) => {
     setUnitSystem: (unitSystem) => update({ unitSystem }),
     toggleFavorite: (id) => update({ favorites: toggleId(get().prefs.favorites, id) }),
     toggleDashboard: (id) => update({ dashboard: toggleId(get().prefs.dashboard, id) }),
+    setLastAdapter: (lastAdapter) => update({ lastAdapter }),
   };
 });

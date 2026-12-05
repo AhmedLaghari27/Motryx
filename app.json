@@ -24,6 +24,7 @@
         "react-native-ble-plx",
         {
           "isBackgroundEnabled": false,
+          "neverForLocation": true,
           "modes": [
             "central"
           ],

@@ -73,3 +73,14 @@ describe('display units', () => {
     expect(toDisplayReading(unsupported, 'imperial')).toBe(unsupported);
   });
 });
+
+describe('last adapter preference', () => {
+  it('keeps preferences saved before build 4b', async () => {
+    const old = '{"version":1,"unitSystem":"imperial","favorites":["engine.rpm"],"dashboard":[]}';
+    expect(await loadPreferences(memory({ [KEY]: old }))).toMatchObject({
+      unitSystem: 'imperial',
+      favorites: ['engine.rpm'],
+      lastAdapter: null,
+    });
+  });
+});
