@@ -13,6 +13,8 @@ type Props = {
   reading: Reading;
   now: number;
   decimals?: number;
+  /** Set when there is no reading yet: says why, instead of a loading state. */
+  waiting?: string;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -28,14 +30,18 @@ export const VALUE_TONE: Record<ReadingStatus, TextTone> = {
  * One sensor, in one of five honest states. Value, unit, status and source all come
  * from the same Reading so they can never disagree.
  */
-export const ReadingTile = React.memo(function ReadingTile({ label, reading, now, decimals = 0, style }: Props) {
+export const ReadingTile = React.memo(function ReadingTile({ label, reading, now, decimals = 0, waiting, style }: Props) {
   const { colors } = useTheme();
   const view = describeReading(reading, now, decimals);
 
   return (
     <View
       accessible
-      accessibilityLabel={`${label}, ${view.valueText} ${view.unitText}, ${view.statusLabel}`.replace(/\s+/g, ' ')}
+      accessibilityLabel={
+        waiting
+          ? `${label}, ${waiting}`
+          : `${label}, ${view.valueText} ${view.unitText}, ${view.statusLabel}`.replace(/\s+/g, ' ')
+      }
       style={[
         styles.tile,
         {
@@ -51,23 +57,23 @@ export const ReadingTile = React.memo(function ReadingTile({ label, reading, now
       </Text>
 
       <View style={styles.valueRow}>
-        {reading.status === 'unknown' ? (
+        {reading.status === 'unknown' && !waiting ? (
           <Skeleton width={72} height={36} />
         ) : (
           <Text variant="value" numeric tone={VALUE_TONE[reading.status]} numberOfLines={1} adjustsFontSizeToFit>
             {view.valueText}
           </Text>
         )}
-        {view.unitText ? (
+        {view.unitText && !waiting ? (
           <Text variant="unit" tone="secondary">
             {view.unitText}
           </Text>
         ) : null}
       </View>
 
-      <ReadingStatusPill status={reading.status} label={view.statusLabel} />
+      {waiting ? null : <ReadingStatusPill status={reading.status} label={view.statusLabel} />}
       <Text variant="caption" tone={reading.status === 'error' ? 'error' : 'secondary'} numberOfLines={2}>
-        {view.detail ?? reading.source}
+        {waiting ?? view.detail ?? reading.source}
       </Text>
     </View>
   );

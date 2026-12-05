@@ -1,20 +1,113 @@
-import React from 'react';
-import { useNavigation } from '@react-navigation/native';
+import React, { useCallback, useMemo, useState } from 'react';
+import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '@/app/routes';
-import { EmptyState, Screen } from '@/components';
+import { Badge, Button, EmptyState, Screen, Text } from '@/components';
+import { poller } from '@/core/telemetry/instances';
+import { useConnectionStore } from '@/state/connection.store';
+import { useDiscoveryStore } from '@/state/discovery.store';
+import { usePreferencesStore } from '@/state/preferences.store';
+import { spacing } from '@/theme/tokens';
+import { useNow } from '@/utils/useNow';
+import { CockpitEditor } from './CockpitEditor';
+import { CockpitTileView } from './CockpitTileView';
+import { buildTiles, tileWidth } from './layout';
+
+const OWNER = 'cockpit';
+const GAP = spacing.md;
 
 export function CockpitScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const connected = useConnectionStore((s) => s.state === 'connected');
+  const simulated = useConnectionStore((s) => s.target?.simulated === true);
+  const capabilities = useDiscoveryStore((s) => s.capabilities);
+  const discoveryFailed = useDiscoveryStore((s) => s.status === 'error');
+  const retryDiscovery = useDiscoveryStore((s) => s.run);
+  const { unitSystem, dashboard, wide } = usePreferencesStore((s) => s.prefs);
+
+  const [editing, setEditing] = useState(false);
+  const [width, setWidth] = useState(0);
+  const now = useNow(1000);
+
+  const tiles = useMemo(() => buildTiles(dashboard, wide, capabilities), [dashboard, wide, capabilities]);
+  const polled = tiles.filter((t) => t.availability === 'supported').length;
+
+  // Cockpit sensors get priority, and are asked for only while this tab is open.
+  useFocusEffect(
+    useCallback(() => {
+      poller.setInterest(OWNER, tiles.map((t) => t.sensor.pid), 'foreground');
+      return () => poller.clearInterest(OWNER);
+    }, [tiles]),
+  );
+
+  const onLayout = (event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width);
+
+  if (tiles.length === 0) {
+    return (
+      <Screen>
+        <EmptyState
+          icon="cockpit"
+          title="No sensors on your cockpit yet"
+          message={
+            connected
+              ? 'Open Live Data and tap + on the sensors you want here.'
+              : 'Connect an adapter, then add sensors from Live Data.'
+          }
+          actionLabel={connected ? undefined : 'Connect adapter'}
+          onAction={connected ? undefined : () => navigation.navigate('Connection')}
+        />
+      </Screen>
+    );
+  }
+
+  const polling = connected && polled > 0;
+  const status = polling
+    ? `Polling ${polled} ${polled === 1 ? 'sensor' : 'sensors'}`
+    : connected
+      ? 'Not polling'
+      : 'Not polling · not connected';
+
   return (
-    <Screen>
-      <EmptyState
-        icon="cockpit"
-        actionLabel="Connect adapter"
-        onAction={() => navigation.navigate('Connection')}
-        title="No sensors on your cockpit yet"
-        message="Connect an adapter, then add sensors from Live Data."
-      />
+    <Screen scroll>
+      {simulated ? <Badge label="Simulated adapter · not real car data" tone="warn" /> : null}
+      <View style={styles.bar}>
+        <Text variant="label" tone={polling ? 'live' : 'secondary'} style={styles.status}>
+          {status}
+        </Text>
+        <Button label={editing ? 'Done' : 'Edit'} variant="secondary" onPress={() => setEditing((v) => !v)} />
+      </View>
+
+      {connected && discoveryFailed ? (
+        <Button label="Check supported sensors again" variant="secondary" onPress={() => void retryDiscovery()} />
+      ) : null}
+
+      {editing ? (
+        <CockpitEditor tiles={tiles} />
+      ) : (
+        <View testID="cockpit-grid" style={styles.grid} onLayout={onLayout}>
+          {width > 0
+            ? tiles.map((tile) => (
+                <CockpitTileView
+                  key={tile.sensor.id}
+                  tile={tile}
+                  connected={connected}
+                  now={now}
+                  system={unitSystem}
+                  width={tileWidth(width, tile.wide, GAP)}
+                />
+              ))
+            : null}
+        </View>
+      )}
+
+      {!connected ? <Button label="Connect adapter" onPress={() => navigation.navigate('Connection')} /> : null}
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  bar: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  status: { flex: 1 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
+});

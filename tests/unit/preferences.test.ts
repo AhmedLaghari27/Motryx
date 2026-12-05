@@ -84,3 +84,10 @@ describe('last adapter preference', () => {
     });
   });
 });
+
+describe('cockpit width preference', () => {
+  it('keeps preferences saved before build 7', async () => {
+    const old = '{"version":1,"unitSystem":"metric","favorites":[],"dashboard":["engine.rpm"],"lastAdapter":null}';
+    expect(await loadPreferences(memory({ [KEY]: old }))).toMatchObject({ dashboard: ['engine.rpm'], wide: [] });
+  });
+});

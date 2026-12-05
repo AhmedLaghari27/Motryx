@@ -8,13 +8,15 @@ const schema = z.object({
   unitSystem: z.enum(['metric', 'imperial']),
   favorites: z.array(z.string()),
   dashboard: z.array(z.string()),
+  // Cockpit sensors shown double width. Added in build 7.
+  wide: z.array(z.string()).default([]),
   // Added in build 4b. The default keeps preferences saved by earlier builds valid.
   lastAdapter: z.object({ id: z.string(), name: z.string().nullable() }).nullable().default(null),
 });
 
 export type Preferences = z.infer<typeof schema>;
 
-export const DEFAULT_PREFERENCES: Preferences = { version: 1, unitSystem: 'metric', favorites: [], dashboard: [], lastAdapter: null };
+export const DEFAULT_PREFERENCES: Preferences = { version: 1, unitSystem: 'metric', favorites: [], dashboard: [], lastAdapter: null, wide: [] };
 
 /** Missing, unreadable or invalid data gives the defaults, never a crash. */
 export async function loadPreferences(storage: KeyValueStorage): Promise<Preferences> {
