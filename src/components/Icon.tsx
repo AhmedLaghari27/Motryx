@@ -16,7 +16,10 @@ export type IconName =
   | 'adapter'
   | 'check'
   | 'star'
-  | 'plus';
+  | 'plus'
+  | 'up'
+  | 'down'
+  | 'close';
 
 type Props = { name: IconName; size?: number; color?: string; strokeWidth?: number; filled?: boolean };
 
@@ -119,6 +122,15 @@ export function Icon({ name, size = 24, color, strokeWidth = 1.8, filled = false
       break;
     case 'plus':
       shapes = <Path d="M12 5v14M5 12h14" {...common} />;
+      break;
+    case 'up':
+      shapes = <Path d="M6 14.5l6-6 6 6" {...common} />;
+      break;
+    case 'down':
+      shapes = <Path d="M6 9.5l6 6 6-6" {...common} />;
+      break;
+    case 'close':
+      shapes = <Path d="M6 6l12 12M18 6L6 18" {...common} />;
       break;
     case 'check':
       shapes = <Path d="M5 12.5l4.5 4.5L19 7.5" {...common} />;
