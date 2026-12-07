@@ -76,6 +76,7 @@ export function GarageScreen() {
         )}
       />
       <Button label="Add vehicle" onPress={() => navigation.navigate('VehicleForm')} />
+      <Button label="Recorded sessions" variant="secondary" onPress={() => navigation.navigate('Sessions')} />
     </Screen>
   );
 }

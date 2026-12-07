@@ -26,6 +26,31 @@ export const MIGRATIONS: readonly Migration[] = [
        )`,
     ],
   },
+  {
+    version: 2,
+    name: 'recorded sessions and samples',
+    statements: [
+      `CREATE TABLE sessions (
+         id           TEXT PRIMARY KEY NOT NULL,
+         vehicle_id   TEXT,
+         vehicle_name TEXT,
+         adapter_name TEXT,
+         simulated    INTEGER NOT NULL DEFAULT 0,
+         started_at   INTEGER NOT NULL,
+         ended_at     INTEGER,
+         end_reason   TEXT,
+         sample_count INTEGER NOT NULL DEFAULT 0
+       )`,
+      'CREATE INDEX sessions_started_at ON sessions (started_at DESC)',
+      `CREATE TABLE samples (
+         session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+         sensor_id  TEXT NOT NULL,
+         t          INTEGER NOT NULL,
+         value      REAL NOT NULL
+       )`,
+      'CREATE INDEX samples_by_session ON samples (session_id, sensor_id, t)',
+    ],
+  },
 ];
 
 export function assertValidMigrations(migrations: readonly Migration[]): void {

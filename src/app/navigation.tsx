@@ -9,6 +9,8 @@ import { GarageScreen } from '@/features/garage/GarageScreen';
 import { VehicleFormScreen } from '@/features/garage/VehicleFormScreen';
 import { LiveDataScreen } from '@/features/live-data/LiveDataScreen';
 import { OnboardingScreen } from '@/features/onboarding/OnboardingScreen';
+import { SessionDetailScreen } from '@/features/sessions/SessionDetailScreen';
+import { SessionsScreen } from '@/features/sessions/SessionsScreen';
 import { SettingsScreen } from '@/features/settings/SettingsScreen';
 import { useOnboardingStore } from '@/state/onboarding.store';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -91,6 +93,8 @@ export function RootNavigator() {
           <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
           <Stack.Screen name="Settings" component={SettingsScreen} />
           <Stack.Screen name="Connection" component={ConnectionScreen} options={{ title: 'Adapter' }} />
+          <Stack.Screen name="Sessions" component={SessionsScreen} options={{ title: 'Recorded sessions' }} />
+          <Stack.Screen name="SessionDetail" component={SessionDetailScreen} options={{ title: 'Session' }} />
           <Stack.Screen
             name="VehicleForm"
             component={VehicleFormScreen}

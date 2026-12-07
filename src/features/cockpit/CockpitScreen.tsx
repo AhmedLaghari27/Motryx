@@ -7,6 +7,8 @@ import { Badge, Button, EmptyState, Screen, Text } from '@/components';
 import { poller } from '@/core/telemetry/instances';
 import { useConnectionStore } from '@/state/connection.store';
 import { useDiscoveryStore } from '@/state/discovery.store';
+import { useRecordingStore } from '@/state/recording.store';
+import { formatDuration } from '@/utils/duration';
 import { usePreferencesStore } from '@/state/preferences.store';
 import { spacing } from '@/theme/tokens';
 import { useNow } from '@/utils/useNow';
@@ -26,6 +28,10 @@ export function CockpitScreen() {
   const retryDiscovery = useDiscoveryStore((s) => s.run);
   const { unitSystem, dashboard, wide } = usePreferencesStore((s) => s.prefs);
 
+  const recording = useRecordingStore((s) => s.status);
+  const recordingProblem = useRecordingStore((s) => s.problem);
+  const startRecording = useRecordingStore((s) => s.start);
+  const stopRecording = useRecordingStore((s) => s.stop);
   const [editing, setEditing] = useState(false);
   const [width, setWidth] = useState(0);
   const now = useNow(1000);
@@ -78,6 +84,21 @@ export function CockpitScreen() {
         <Button label={editing ? 'Done' : 'Edit'} variant="secondary" onPress={() => setEditing((v) => !v)} />
       </View>
 
+      <View style={styles.bar}>
+        <Text variant="label" tone={recording.active ? 'error' : 'secondary'} style={styles.status}>
+          {recording.active && recording.startedAt !== null
+            ? `Recording · ${formatDuration(now - recording.startedAt)}`
+            : 'Not recording'}
+        </Text>
+        <Button
+          label={recording.active ? 'Stop' : 'Record'}
+          variant="secondary"
+          onPress={() => void (recording.active ? stopRecording() : startRecording())}
+        />
+      </View>
+      {recordingProblem && !recording.active ? <Text tone="warn">{recordingProblem}</Text> : null}
+      {recording.error ? <Text tone="error">{recording.error}</Text> : null}
+
       {connected && discoveryFailed ? (
         <Button label="Check supported sensors again" variant="secondary" onPress={() => void retryDiscovery()} />
       ) : null}
@@ -102,6 +123,7 @@ export function CockpitScreen() {
       )}
 
       {!connected ? <Button label="Connect adapter" onPress={() => navigation.navigate('Connection')} /> : null}
+      <Button label="Recorded sessions" variant="secondary" onPress={() => navigation.navigate('Sessions')} />
     </Screen>
   );
 }
