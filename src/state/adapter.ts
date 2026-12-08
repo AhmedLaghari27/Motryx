@@ -1,6 +1,8 @@
 import { ConnectionManager } from '@/core/obd/adapter/ConnectionManager';
 import { BleTransport } from '@/core/obd/transports/BleTransport';
-import { getBleManager } from '@/core/obd/transports/native';
+import { ClassicTransport } from '@/core/obd/transports/ClassicTransport';
+import { getBleManager, getClassicManager } from '@/core/obd/transports/native';
+import { RoutingTransport } from '@/core/obd/transports/RoutingTransport';
 import { useConnectionStore } from './connection.store';
 import { usePreferencesStore } from './preferences.store';
 
@@ -10,11 +12,16 @@ let adapter: ConnectionManager | null = null;
 function getAdapter(): ConnectionManager | null {
   if (adapter) return adapter;
   const ble = getBleManager();
-  if (!ble) return null;
-  const manager = new ConnectionManager(new BleTransport(ble));
+  const classic = getClassicManager();
+  if (!ble && !classic) return null;
+  const transport = new RoutingTransport({
+    ...(ble ? { ble: new BleTransport(ble) } : {}),
+    ...(classic ? { classic: new ClassicTransport(classic) } : {}),
+  });
+  const manager = new ConnectionManager(transport);
   manager.subscribe((s) => {
-    if (s.state === 'connected' && s.target) {
-      usePreferencesStore.getState().setLastAdapter({ id: s.target.id, name: s.target.name });
+    if (s.state === 'connected' && s.target && (s.target.kind === 'ble' || s.target.kind === 'classic')) {
+      usePreferencesStore.getState().setLastAdapter({ id: s.target.id, name: s.target.name, kind: s.target.kind });
     }
   });
   adapter = manager;

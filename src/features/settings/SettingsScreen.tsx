@@ -4,6 +4,9 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '@/app/routes';
 import { Button, Card, Screen, Text } from '@/components';
+import { DataSection } from './DataSection';
+import { APP_VERSION } from './appInfo';
+import { POLL_SPEEDS, type PollSpeed } from '@/core/obd/polling/pollConfig';
 import { PermissionsSection } from '@/features/permissions/PermissionsSection';
 import { useOnboardingStore } from '@/state/onboarding.store';
 import { usePreferencesStore } from '@/state/preferences.store';
@@ -15,6 +18,8 @@ export function SettingsScreen() {
   const reopenOnboarding = useOnboardingStore((s) => s.reopen);
   const unitSystem = usePreferencesStore((s) => s.prefs.unitSystem);
   const setUnitSystem = usePreferencesStore((s) => s.setUnitSystem);
+  const pollSpeed = usePreferencesStore((s) => s.prefs.pollSpeed);
+  const setPollSpeed = usePreferencesStore((s) => s.setPollSpeed);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   return (
@@ -59,12 +64,37 @@ export function SettingsScreen() {
         </View>
       </Card>
 
+      <Text variant="title">Update speed</Text>
+      <Card>
+        <Text tone="secondary">{SPEED_TEXT[pollSpeed]}</Text>
+        <View style={styles.row}>
+          {SPEEDS.map((speed) => (
+            <Button
+              key={speed}
+              label={SPEED_LABEL[speed]}
+              variant={pollSpeed === speed ? 'primary' : 'secondary'}
+              onPress={() => setPollSpeed(speed)}
+              style={styles.flex}
+            />
+          ))}
+        </View>
+      </Card>
+
       <PermissionsSection />
+
+      <Text variant="title">Help and privacy</Text>
+      <Button label="Adapter help" variant="secondary" onPress={() => navigation.navigate('AdapterHelp')} />
+      <Button label="Privacy" variant="secondary" onPress={() => navigation.navigate('Privacy')} />
+
+      <DataSection />
 
       <Text variant="title">About</Text>
       <Card>
         <Text tone="secondary">Review what Motryx needs, and the safety and privacy notes.</Text>
         <Button label="Replay welcome" variant="secondary" onPress={() => void reopenOnboarding()} />
+        <Text variant="caption" tone="secondary">
+          Motryx version {APP_VERSION}
+        </Text>
       </Card>
 
       {__DEV__ ? (
@@ -85,6 +115,14 @@ export function SettingsScreen() {
     </Screen>
   );
 }
+
+const SPEEDS = Object.keys(POLL_SPEEDS) as PollSpeed[];
+const SPEED_LABEL: Record<PollSpeed, string> = { gentle: 'Gentle', normal: 'Normal', fast: 'Fast' };
+const SPEED_TEXT: Record<PollSpeed, string> = {
+  gentle: 'Asks the car less often. Gentler on slow adapters, but values update more slowly.',
+  normal: 'The tested default. A good balance for most adapters and cars.',
+  fast: 'Asks more often for smoother values. Some adapters cannot keep up and show more gaps.',
+};
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: spacing.md },

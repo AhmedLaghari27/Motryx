@@ -1,4 +1,5 @@
-import type { BleManagerLike } from './nativeTypes';
+import { Platform } from 'react-native';
+import type { BleManagerLike, ClassicManagerLike } from './nativeTypes';
 
 let manager: BleManagerLike | null = null;
 
@@ -16,4 +17,25 @@ export function getBleManager(): BleManagerLike | null {
   } catch {
     return null;
   }
+}
+
+let classic: ClassicManagerLike | null | undefined;
+
+/**
+ * Classic Bluetooth (Android only), or null on iPhone and in builds without the native module.
+ */
+export function getClassicManager(): ClassicManagerLike | null {
+  if (classic !== undefined) return classic;
+  classic = null;
+  if (Platform.OS !== 'android') return classic;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { NativeModules } = require('react-native') as typeof import('react-native');
+    if (!NativeModules.RNBluetoothClassic) return classic;
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    classic = (require('react-native-bluetooth-classic') as { default: unknown }).default as ClassicManagerLike;
+  } catch {
+    classic = null;
+  }
+  return classic;
 }

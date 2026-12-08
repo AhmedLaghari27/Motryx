@@ -10,13 +10,19 @@ const schema = z.object({
   dashboard: z.array(z.string()),
   // Cockpit sensors shown double width. Added in build 7.
   wide: z.array(z.string()).default([]),
+  // How often the car is asked for values. Added in build 10.
+  pollSpeed: z.enum(['gentle', 'normal', 'fast']).default('normal'),
   // Added in build 4b. The default keeps preferences saved by earlier builds valid.
-  lastAdapter: z.object({ id: z.string(), name: z.string().nullable() }).nullable().default(null),
+  // "kind" was added in build 11; adapters saved before that were all BLE.
+  lastAdapter: z
+    .object({ id: z.string(), name: z.string().nullable(), kind: z.enum(['ble', 'classic']).default('ble') })
+    .nullable()
+    .default(null),
 });
 
 export type Preferences = z.infer<typeof schema>;
 
-export const DEFAULT_PREFERENCES: Preferences = { version: 1, unitSystem: 'metric', favorites: [], dashboard: [], lastAdapter: null, wide: [] };
+export const DEFAULT_PREFERENCES: Preferences = { version: 1, unitSystem: 'metric', favorites: [], dashboard: [], lastAdapter: null, wide: [], pollSpeed: 'normal' };
 
 /** Missing, unreadable or invalid data gives the defaults, never a crash. */
 export async function loadPreferences(storage: KeyValueStorage): Promise<Preferences> {
@@ -32,4 +38,8 @@ export async function loadPreferences(storage: KeyValueStorage): Promise<Prefere
 
 export async function savePreferences(storage: KeyValueStorage, prefs: Preferences): Promise<void> {
   await storage.setItem(KEY, JSON.stringify(prefs));
+}
+
+export async function clearPreferences(storage: KeyValueStorage): Promise<void> {
+  await storage.removeItem(KEY);
 }

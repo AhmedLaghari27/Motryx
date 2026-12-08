@@ -32,3 +32,15 @@ export function retryDelayMs(baseMs: number, consecutiveFailures: number): numbe
 export function staleAfterMs(baseMs: number, observedGapMs: number | null): number {
   return Math.max(MIN_STALE_MS, 3 * Math.max(baseMs, observedGapMs ?? 0));
 }
+
+export type PollSpeed = 'gentle' | 'normal' | 'fast';
+
+/**
+ * Presets keep every setting inside limits the adapter can keep up with: no interval is below
+ * 150 ms, and "normal" is the tested default. Free-form numbers are deliberately not offered.
+ */
+export const POLL_SPEEDS: Record<PollSpeed, PollIntervals> = {
+  gentle: { fast: 500, normal: 2000, slow: 6000 },
+  normal: DEFAULT_INTERVALS,
+  fast: { fast: 150, normal: 600, slow: 2000 },
+};
