@@ -12,6 +12,8 @@ export type RootStackParamList = {
   Tabs: NavigatorScreenParams<TabParamList> | undefined;
   Settings: undefined;
   Connection: undefined;
+  AdapterHelp: undefined;
+  Privacy: undefined;
   Sessions: undefined;
   SessionDetail: { sessionId: string };
   VehicleForm: { vehicleId?: string } | undefined;

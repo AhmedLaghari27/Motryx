@@ -36,7 +36,7 @@ const SWEEP_EVERY_MS = 500;
 export class PollingScheduler {
   private readonly telemetry: TelemetryStore;
   private readonly now: () => number;
-  private readonly intervals: PollIntervals;
+  private intervals: PollIntervals;
   private readonly timeoutMs: number;
   private getClient: () => CommandSender | null;
   private supported = new Set<number>();
@@ -53,6 +53,13 @@ export class PollingScheduler {
     this.intervals = deps.intervals ?? DEFAULT_INTERVALS;
     this.timeoutMs = deps.timeoutMs ?? 1500;
     this.getClient = deps.getClient ?? (() => null);
+  }
+
+  /** Takes effect from the next request. */
+  setIntervals(intervals: PollIntervals): void {
+    this.intervals = intervals;
+    this.states = new Map();
+    this.kick();
   }
 
   setClientProvider(provider: () => CommandSender | null): void {

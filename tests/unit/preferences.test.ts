@@ -85,6 +85,15 @@ describe('last adapter preference', () => {
   });
 });
 
+describe('last adapter kind', () => {
+  it('treats an adapter saved before build 11 as BLE, and keeps a classic one', async () => {
+    const before = '{"version":1,"unitSystem":"metric","favorites":[],"dashboard":[],"lastAdapter":{"id":"aa","name":"X"}}';
+    expect((await loadPreferences(memory({ [KEY]: before }))).lastAdapter).toEqual({ id: 'aa', name: 'X', kind: 'ble' });
+    const classic = '{"version":1,"unitSystem":"metric","favorites":[],"dashboard":[],"lastAdapter":{"id":"aa","name":"OBDII","kind":"classic"}}';
+    expect((await loadPreferences(memory({ [KEY]: classic }))).lastAdapter?.kind).toBe('classic');
+  });
+});
+
 describe('cockpit width preference', () => {
   it('keeps preferences saved before build 7', async () => {
     const old = '{"version":1,"unitSystem":"metric","favorites":[],"dashboard":["engine.rpm"],"lastAdapter":null}';

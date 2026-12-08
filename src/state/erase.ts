@@ -1,0 +1,34 @@
+import { getDatabase } from '@/data/database/database';
+import { eraseAllRows } from '@/data/repositories/dataRepository';
+import { deleteAllSessions } from '@/data/repositories/sessionRepository';
+import { useOnboardingStore } from './onboarding.store';
+import { usePreferencesStore } from './preferences.store';
+import { useRecordingStore } from './recording.store';
+import { useVehicleStore } from './vehicle.store';
+
+/** Deletes recorded sessions only. Recording stops first so nothing is written afterwards. */
+export async function eraseSessions(): Promise<boolean> {
+  try {
+    await useRecordingStore.getState().stop();
+    await deleteAllSessions(await getDatabase());
+    return true;
+  } catch (error) {
+    console.warn('Could not delete sessions', error);
+    return false;
+  }
+}
+
+/** Deletes everything Motryx keeps on this phone, then shows the welcome screens again. */
+export async function eraseEverything(): Promise<boolean> {
+  try {
+    await useRecordingStore.getState().stop();
+    await eraseAllRows(await getDatabase());
+    await usePreferencesStore.getState().reset();
+    await useVehicleStore.getState().load();
+    await useOnboardingStore.getState().reopen();
+    return true;
+  } catch (error) {
+    console.warn('Could not erase data', error);
+    return false;
+  }
+}

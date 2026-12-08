@@ -1,10 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { AppState, Linking, Platform, StyleSheet, View } from 'react-native';
 import { Button, Card, ConnectionBadge, Screen, Text } from '@/components';
 import { describeAdapterError, mapTransportError, type AdapterError } from '@/core/obd/adapter/errors';
 import type { ConnectionManager } from '@/core/obd/adapter/ConnectionManager';
 import { startBleScan, type FoundDevice } from '@/core/obd/transports/bleScanner';
-import { getBleManager } from '@/core/obd/transports/native';
+import { listPairedDevices } from '@/core/obd/transports/classicScanner';
+import { getBleManager, getClassicManager } from '@/core/obd/transports/native';
+import type { AdapterKind } from '@/core/obd/transports/Transport';
 import { PermissionGate } from '@/features/permissions/PermissionGate';
 import { activateRealAdapter } from '@/state/adapter';
 import { useConnectionStore } from '@/state/connection.store';
@@ -32,6 +35,9 @@ function AdapterPicker() {
   const [scanning, setScanning] = useState(false);
   const [scanError, setScanError] = useState<AdapterError | null>(null);
   const [unavailable, setUnavailable] = useState(false);
+  const [paired, setPaired] = useState<FoundDevice[] | null>(null);
+  const [pairedError, setPairedError] = useState<AdapterError | null>(null);
+  const classicAvailable = getClassicManager() !== null;
   const stopRef = useRef<(() => void) | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const scanId = useRef(0);
@@ -47,6 +53,35 @@ function AdapterPicker() {
   }, []);
 
   useEffect(() => stopScan, [stopScan]); // leaving the screen stops the radio
+
+  const loadPaired = useCallback(async () => {
+    const classic = getClassicManager();
+    if (!classic) return;
+    setPairedError(null);
+    try {
+      setPaired(await listPairedDevices(classic));
+    } catch (error) {
+      setPaired([]);
+      setPairedError(mapTransportError(error));
+    }
+  }, []);
+
+  // Reload when the screen opens, and when the person comes back from pairing in system settings.
+  useFocusEffect(
+    useCallback(() => {
+      void loadPaired();
+    }, [loadPaired]),
+  );
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (next) => {
+      if (next === 'active') void loadPaired();
+    });
+    return () => subscription.remove();
+  }, [loadPaired]);
+
+  const openBluetoothSettings = () => {
+    Linking.sendIntent('android.settings.BLUETOOTH_SETTINGS').catch(() => Linking.openSettings());
+  };
 
   const scan = async () => {
     const manager = activateRealAdapter();
@@ -79,7 +114,7 @@ function AdapterPicker() {
     }
   };
 
-  const connect = (id: string, name: string | null) => {
+  const connect = (id: string, name: string | null, kind: AdapterKind = 'ble') => {
     stopScan();
     setScanError(null);
     const manager = activateRealAdapter();
@@ -87,7 +122,7 @@ function AdapterPicker() {
       setUnavailable(true);
       return;
     }
-    void manager.connect({ id, name, kind: 'ble' });
+    void manager.connect({ id, name, kind });
   };
 
   const disconnect = () => void activateRealAdapter()?.disconnect();
@@ -140,13 +175,14 @@ function AdapterPicker() {
       {!active ? (
         <>
           <Text tone="secondary">
-            Plug a Bluetooth LE (BLE) adapter into the car and turn the ignition on. Pick it here, not in
-            your phone’s Bluetooth settings.
+            Plug the adapter into the car and turn the ignition on. A Bluetooth LE (BLE) adapter is found
+            by scanning, without pairing it. A classic Bluetooth adapter, such as one named “OBDII”, is
+            paired in your phone’s Bluetooth settings first, then chosen from the list further down.
           </Text>
           {lastAdapter ? (
             <Button
               label={`Reconnect to ${lastAdapter.name ?? 'last adapter'}`}
-              onPress={() => connect(lastAdapter.id, lastAdapter.name)}
+              onPress={() => connect(lastAdapter.id, lastAdapter.name, lastAdapter.kind)}
             />
           ) : null}
           <Button
@@ -172,8 +208,42 @@ function AdapterPicker() {
             ))}
           </View>
           {scanning && devices.length === 0 ? <Text tone="secondary">Looking for adapters…</Text> : null}
+
+          {classicAvailable ? (
+            <>
+              <Text variant="title">Paired Bluetooth adapters</Text>
+              <Text tone="secondary">
+                Adapters you have paired in your phone’s Bluetooth settings (the PIN is usually 1234 or 0000).
+                Choose your OBD-II adapter below. Pair it first if it is not listed.
+              </Text>
+              {pairedError ? (
+                <Text tone="error">{describeAdapterError(pairedError.code).message}</Text>
+              ) : null}
+              <View style={styles.list}>
+                {(paired ?? []).map((d) => (
+                  <Card key={d.id}>
+                    <Text variant="title">{d.name}</Text>
+                    <Text variant="caption" tone="secondary">
+                      {d.likelyAdapter ? 'Looks like an OBD adapter' : 'May not be an adapter'}
+                    </Text>
+                    <Button
+                      label="Connect"
+                      accessibilityLabel={`Connect to paired adapter ${d.name}`}
+                      variant="secondary"
+                      onPress={() => connect(d.id, d.name, 'classic')}
+                    />
+                  </Card>
+                ))}
+              </View>
+              {paired && paired.length === 0 && !pairedError ? (
+                <Text tone="secondary">No paired devices yet.</Text>
+              ) : null}
+              <Button label="Refresh paired list" variant="secondary" onPress={() => void loadPaired()} />
+              <Button label="Open Bluetooth settings to pair" variant="secondary" onPress={openBluetoothSettings} />
+            </>
+          ) : null}
           <Text variant="caption" tone="secondary">
-            Not listed? Classic Bluetooth and Wi-Fi adapters are not supported yet.
+            Wi-Fi adapters are not supported yet.
             {Platform.OS === 'android' ? ' On Android 11 or older, turn Location on to scan.' : ''}
           </Text>
         </>
