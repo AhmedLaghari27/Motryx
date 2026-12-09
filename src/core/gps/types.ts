@@ -26,6 +26,8 @@ export type GpsSnapshot = {
   speedSource: SpeedSource | null;
   /** When the last accepted fix arrived (ms epoch), or null */
   fixAt: number | null;
+  /** Timestamp of the accepted sensor fix, for performance timing. */
+  sampleAt?: number | null;
   maxSpeedKmh: number;
   distanceM: number;
   quality: GpsQuality;

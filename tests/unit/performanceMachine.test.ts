@@ -1,5 +1,12 @@
 import { armBlockers, COUNTDOWN_MS, STOPPED_FIXES, type GpsInput } from '@/core/performance/arming';
-import { IDLE, countdownSeconds, readyBlockers, reduce, type RunEvent, type RunState } from '@/core/performance/machine';
+import {
+  IDLE,
+  countdownSeconds,
+  readyBlockers,
+  reduce,
+  type RunEvent,
+  type RunState,
+} from '@/core/performance/machine';
 import { blockerText } from '@/core/performance/copy';
 import { getTest } from '@/core/performance/tests';
 
@@ -22,7 +29,14 @@ const stoppedFix = (): RunEvent => ({ type: 'GPS', gps: gps() });
 
 /** Ready to arm: confirmed, and a steady stop. */
 const readyToArm = (test = STANDING): RunState =>
-  run(IDLE, { type: 'SELECT', test }, { type: 'ACK_SAFETY', value: true }, stoppedFix(), stoppedFix(), stoppedFix());
+  run(
+    IDLE,
+    { type: 'SELECT', test },
+    { type: 'ACK_SAFETY', value: true },
+    stoppedFix(),
+    stoppedFix(),
+    stoppedFix(),
+  );
 
 describe('arming rules', () => {
   const input = { test: STANDING, safetyAck: true, gps: gps(), stoppedFixes: STOPPED_FIXES };
@@ -38,23 +52,43 @@ describe('arming rules', () => {
     expect(armBlockers({ ...input, gps: gps({ freshness: 'stale' }) })).toEqual(['no-fix']);
     expect(armBlockers({ ...input, gps: gps({ quality: 'poor' }) })).toEqual(['quality']);
     expect(armBlockers({ ...input, gps: gps({ quality: 'none' }) })).toEqual(['quality']);
-    expect(armBlockers({ ...input, gps: gps({ approximate: true, quality: 'poor' }) })).toEqual(['approximate']);
+    expect(armBlockers({ ...input, gps: gps({ approximate: true, quality: 'poor' }) })).toEqual([
+      'approximate',
+    ]);
     expect(armBlockers({ ...input, stoppedFixes: STOPPED_FIXES - 1 })).toEqual(['not-stopped']);
   });
 
   it('needs a stop for standing starts only', () => {
     const moving = gps({ speedKmh: 120 });
     expect(armBlockers({ test: BRAKE, safetyAck: true, gps: moving, stoppedFixes: 0 })).toEqual([]);
-    expect(armBlockers({ test: ROLLING, safetyAck: true, gps: gps({ speedKmh: 40 }), stoppedFixes: 0 })).toEqual([]);
+    expect(
+      armBlockers({ test: ROLLING, safetyAck: true, gps: gps({ speedKmh: 40 }), stoppedFixes: 0 }),
+    ).toEqual([]);
   });
 
   it('keeps a rolling start below its start speed', () => {
-    expect(armBlockers({ test: ROLLING, safetyAck: true, gps: gps({ speedKmh: 100 }), stoppedFixes: 0 })).toEqual(['too-fast']);
-    expect(armBlockers({ test: ROLLING, safetyAck: true, gps: gps({ speedKmh: null }), stoppedFixes: 0 })).toEqual(['too-fast']);
+    expect(
+      armBlockers({ test: ROLLING, safetyAck: true, gps: gps({ speedKmh: 100 }), stoppedFixes: 0 }),
+    ).toEqual(['too-fast']);
+    expect(
+      armBlockers({
+        test: ROLLING,
+        safetyAck: true,
+        gps: gps({ speedKmh: null }),
+        stoppedFixes: 0,
+      }),
+    ).toEqual(['too-fast']);
   });
 
   it('words every blocker', () => {
-    for (const b of ['safety', 'no-fix', 'quality', 'approximate', 'not-stopped', 'too-fast'] as const) {
+    for (const b of [
+      'safety',
+      'no-fix',
+      'quality',
+      'approximate',
+      'not-stopped',
+      'too-fast',
+    ] as const) {
       expect(blockerText(b, ROLLING, 1).length).toBeGreaterThan(10);
     }
     expect(blockerText('not-stopped', STANDING, 2)).toMatch(/2 of 3/);
@@ -69,9 +103,16 @@ describe('choosing a test', () => {
   });
 
   it('asks for the confirmation again on every selection', () => {
-    const confirmed = run(IDLE, { type: 'SELECT', test: STANDING }, { type: 'ACK_SAFETY', value: true });
+    const confirmed = run(
+      IDLE,
+      { type: 'SELECT', test: STANDING },
+      { type: 'ACK_SAFETY', value: true },
+    );
     expect(confirmed).toMatchObject({ safetyAck: true });
-    expect(run(confirmed, { type: 'SELECT', test: ROLLING })).toMatchObject({ safetyAck: false, test: ROLLING });
+    expect(run(confirmed, { type: 'SELECT', test: ROLLING })).toMatchObject({
+      safetyAck: false,
+      test: ROLLING,
+    });
   });
 
   it('leaving a test returns to the list', () => {
@@ -88,10 +129,21 @@ describe('choosing a test', () => {
 
 describe('arming', () => {
   it('does not arm without the confirmation, a steady stop or good GPS', () => {
-    const noAck = run(IDLE, { type: 'SELECT', test: STANDING }, stoppedFix(), stoppedFix(), stoppedFix());
+    const noAck = run(
+      IDLE,
+      { type: 'SELECT', test: STANDING },
+      stoppedFix(),
+      stoppedFix(),
+      stoppedFix(),
+    );
     expect(run(noAck, { type: 'ARM', now: 0 })).toBe(noAck);
 
-    const notStopped = run(IDLE, { type: 'SELECT', test: STANDING }, { type: 'ACK_SAFETY', value: true }, stoppedFix());
+    const notStopped = run(
+      IDLE,
+      { type: 'SELECT', test: STANDING },
+      { type: 'ACK_SAFETY', value: true },
+      stoppedFix(),
+    );
     expect(run(notStopped, { type: 'ARM', now: 0 })).toBe(notStopped);
 
     const poor = run(readyToArm(), { type: 'GPS', gps: gps({ quality: 'poor' }) });
@@ -129,12 +181,20 @@ describe('countdown', () => {
     expect(countdownSeconds(IDLE, 0)).toBeNull();
 
     expect(run(counting, { type: 'TICK', now: 12_999 })).toBe(counting);
-    expect(run(counting, { type: 'TICK', now: 13_000 })).toEqual({ phase: 'measuring', test: STANDING, goAt: 13_000 });
+    expect(run(counting, { type: 'TICK', now: 13_000 })).toMatchObject({
+      phase: 'measuring',
+      test: STANDING,
+      goAt: 13_000,
+    });
   });
 
   it('is cancelled in one step by the person', () => {
     const counting = run(readyToArm(), { type: 'ARM', now: 0 });
-    expect(run(counting, { type: 'CANCEL' })).toEqual({ phase: 'cancelled', test: STANDING, reason: 'user' });
+    expect(run(counting, { type: 'CANCEL' })).toEqual({
+      phase: 'cancelled',
+      test: STANDING,
+      reason: 'user',
+    });
   });
 
   it('is cancelled if GPS gets worse, the signal drops, or location is turned off', () => {
@@ -145,15 +205,27 @@ describe('countdown', () => {
       gps({ freshness: 'lost', quality: 'none' }),
       gps({ approximate: true, quality: 'poor' }),
     ]) {
-      expect(run(counting, { type: 'GPS', gps: bad })).toMatchObject({ phase: 'cancelled', reason: 'gps' });
+      expect(run(counting, { type: 'GPS', gps: bad })).toMatchObject({
+        phase: 'cancelled',
+        reason: 'gps',
+      });
     }
-    expect(run(counting, { type: 'GPS_LOST' })).toMatchObject({ phase: 'cancelled', reason: 'gps' });
-    expect(run(counting, { type: 'PERMISSION_LOST' })).toMatchObject({ phase: 'cancelled', reason: 'permission' });
+    expect(run(counting, { type: 'GPS_LOST' })).toMatchObject({
+      phase: 'cancelled',
+      reason: 'gps',
+    });
+    expect(run(counting, { type: 'PERMISSION_LOST' })).toMatchObject({
+      phase: 'cancelled',
+      reason: 'permission',
+    });
   });
 
   it('is cancelled if the car moves before the start', () => {
     const counting = run(readyToArm(), { type: 'ARM', now: 0 });
-    expect(run(counting, { type: 'GPS', gps: gps({ speedKmh: 8 }) })).toMatchObject({ phase: 'cancelled', reason: 'moved' });
+    expect(run(counting, { type: 'GPS', gps: gps({ speedKmh: 8 }) })).toMatchObject({
+      phase: 'cancelled',
+      reason: 'moved',
+    });
   });
 
   it('carries on while GPS stays good and the car stays still', () => {
@@ -163,16 +235,28 @@ describe('countdown', () => {
 });
 
 describe('measuring', () => {
-  const measuring = (): RunState => run(readyToArm(), { type: 'ARM', now: 0 }, { type: 'TICK', now: COUNTDOWN_MS });
+  const measuring = (): RunState =>
+    run(readyToArm(), { type: 'ARM', now: 0 }, { type: 'TICK', now: COUNTDOWN_MS });
 
   it('goes invalid, not cancelled, when something fails mid-run', () => {
-    expect(run(measuring(), { type: 'GPS_LOST' })).toMatchObject({ phase: 'invalid', reason: 'signal-lost' });
-    expect(run(measuring(), { type: 'GPS', gps: gps({ freshness: 'lost', quality: 'none' }) })).toMatchObject({
+    expect(run(measuring(), { type: 'GPS_LOST' })).toMatchObject({
       phase: 'invalid',
       reason: 'signal-lost',
     });
-    expect(run(measuring(), { type: 'GPS', gps: gps({ quality: 'poor' }) })).toMatchObject({ phase: 'invalid', reason: 'low-quality' });
-    expect(run(measuring(), { type: 'PERMISSION_LOST' })).toMatchObject({ phase: 'invalid', reason: 'permission-revoked' });
+    expect(
+      run(measuring(), { type: 'GPS', gps: gps({ freshness: 'lost', quality: 'none' }) }),
+    ).toMatchObject({
+      phase: 'invalid',
+      reason: 'signal-lost',
+    });
+    expect(run(measuring(), { type: 'GPS', gps: gps({ quality: 'poor' }) })).toMatchObject({
+      phase: 'invalid',
+      reason: 'low-quality',
+    });
+    expect(run(measuring(), { type: 'PERMISSION_LOST' })).toMatchObject({
+      phase: 'invalid',
+      reason: 'permission-revoked',
+    });
   });
 
   it('keeps going on good fixes, and can be stopped with one tap', () => {
@@ -191,11 +275,16 @@ describe('after a run ends', () => {
   it('can go back to the list, or pick a test again', () => {
     const ended = run(readyToArm(), { type: 'ARM', now: 0 }, { type: 'CANCEL' });
     expect(run(ended, { type: 'RESET' })).toEqual(IDLE);
-    expect(run(ended, { type: 'SELECT', test: STANDING })).toMatchObject({ phase: 'ready', safetyAck: false });
+    expect(run(ended, { type: 'SELECT', test: STANDING })).toMatchObject({
+      phase: 'ready',
+      safetyAck: false,
+    });
   });
 
   it('ignores GPS and loss events when nothing is running', () => {
-    expect(run(IDLE, { type: 'GPS', gps: gps() }, { type: 'GPS_LOST' }, { type: 'PERMISSION_LOST' })).toBe(IDLE);
+    expect(
+      run(IDLE, { type: 'GPS', gps: gps() }, { type: 'GPS_LOST' }, { type: 'PERMISSION_LOST' }),
+    ).toBe(IDLE);
   });
 
   it('keeps the readiness checklist honest when GPS is lost before arming', () => {

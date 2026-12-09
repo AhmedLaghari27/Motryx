@@ -1,5 +1,9 @@
-import React, { useCallback } from 'react';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { RunHistory } from './RunHistory';
+import { RunResults, HistoryStatus } from './RunResults';
+import { useRunHistoryStore } from '@/state/runHistory.store';
+import { RunScreen } from './RunScreen';
+import React, { useCallback, useState, useEffect } from 'react';
+import { AppState, Pressable, StyleSheet, Switch, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { Button, Card, Screen, Text } from '@/components';
@@ -29,11 +33,23 @@ const OWNER = 'performance-screen';
 const HOLD_MS = 2000;
 
 export function PerformanceScreen() {
+  const phase = usePerformanceStore((s) => s.run.phase);
+  const [history, setHistory] = useState(false);
+  const active = phase === 'measuring' || phase === 'countdown' || phase === 'ready';
   return (
-    <Screen scroll>
-      <PermissionGate kind="location">
-        <PerformanceBody />
-      </PermissionGate>
+    <Screen scroll={!history && phase !== 'measuring'}>
+      {history ? (
+        <RunHistory onBack={() => setHistory(false)} />
+      ) : (
+        <>
+          {!active ? (
+            <Button label="Run history" variant="secondary" onPress={() => setHistory(true)} />
+          ) : null}
+          <PermissionGate kind="location">
+            <PerformanceBody />
+          </PermissionGate>
+        </>
+      )}
     </Screen>
   );
 }
@@ -42,12 +58,24 @@ export function PerformanceScreen() {
 export function PerformanceBody() {
   const run = usePerformanceStore((s) => s.run);
   const { start, stop } = useGpsStore.getState();
+  const history = useRunHistoryStore((s) => s.runs);
+  const latestId = useRunHistoryStore((s) => s.latestId);
+  useEffect(() => {
+    void useRunHistoryStore.getState().load();
+  }, []);
+  const result = history.find(
+    (r) => r.id === latestId && 'test' in run && r.testId === run.test.id && r.status === run.phase,
+  );
 
   useFocusEffect(
     useCallback(() => {
       void start(OWNER);
       void activateKeepAwakeAsync('motryx-performance').catch(() => undefined);
+      const listener = AppState.addEventListener('change', (state) => {
+        if (state !== 'active') usePerformanceStore.getState().interrupt();
+      });
       return () => {
+        listener.remove();
         // Leaving the screen ends any run that has not finished. Nothing keeps timing in the background.
         usePerformanceStore.getState().cancel();
         usePerformanceStore.getState().reset();
@@ -57,6 +85,27 @@ export function PerformanceBody() {
     }, [start, stop]),
   );
 
+  if (
+    result &&
+    (run.phase === 'completed' || run.phase === 'invalid' || run.phase === 'cancelled')
+  ) {
+    return (
+      <>
+        <HistoryStatus />
+        <RunResults key={result.id} result={result} />
+        <Button
+          label={`Try ${run.test.label} again`}
+          onPress={() => usePerformanceStore.getState().select(run.test)}
+        />
+        <Button
+          label="Back to tests"
+          variant="secondary"
+          onPress={() => usePerformanceStore.getState().reset()}
+        />
+      </>
+    );
+  }
+
   switch (run.phase) {
     case 'idle':
       return <Picker />;
@@ -65,7 +114,8 @@ export function PerformanceBody() {
     case 'countdown':
       return <Countdown run={run} />;
     case 'measuring':
-      return <Measuring run={run} />;
+    case 'completed':
+      return <RunScreen run={run} />;
     case 'cancelled':
       return <Ended title="Run cancelled" message={CANCEL_TEXT[run.reason]} test={run.test} />;
     case 'invalid':
@@ -113,7 +163,9 @@ function Ready({ run }: { run: Extract<RunState, { phase: 'ready' }> }) {
   const arm = usePerformanceStore((s) => s.arm);
   const cancel = usePerformanceStore((s) => s.cancel);
   const snapshot = useGpsStore((s) => s.snapshot);
-  const blockers = readyBlockers(run).sort((a, b) => BLOCKER_ORDER.indexOf(a) - BLOCKER_ORDER.indexOf(b));
+  const blockers = readyBlockers(run).sort(
+    (a, b) => BLOCKER_ORDER.indexOf(a) - BLOCKER_ORDER.indexOf(b),
+  );
   const canArm = blockers.length === 0;
 
   return (
@@ -146,11 +198,13 @@ function Ready({ run }: { run: Extract<RunState, { phase: 'ready' }> }) {
         <Text variant="title" tone={QUALITY_TONE[snapshot.quality]}>
           {QUALITY_LABEL[snapshot.quality]}
         </Text>
-        {blockers.filter((b) => b !== 'safety').map((b) => (
-          <Text key={b} tone="secondary">
-            • {blockerText(b, run.test, run.stoppedFixes)}
-          </Text>
-        ))}
+        {blockers
+          .filter((b) => b !== 'safety')
+          .map((b) => (
+            <Text key={b} tone="secondary">
+              • {blockerText(b, run.test, run.stoppedFixes)}
+            </Text>
+          ))}
         {canArm ? <Text tone="live">Ready. {startInstruction(run.test)}</Text> : null}
       </Card>
 
@@ -185,32 +239,18 @@ function Countdown({ run }: { run: Extract<RunState, { phase: 'countdown' }> }) 
   return (
     <>
       <Text variant="headline">{run.test.label}</Text>
-      <View accessible accessibilityLiveRegion="polite" accessibilityLabel={`Starting in ${seconds}`} style={styles.center}>
+      <View
+        accessible
+        accessibilityLiveRegion="polite"
+        accessibilityLabel={`Starting in ${seconds}`}
+        style={styles.center}
+      >
         <Text variant="hero" numeric>
           {seconds}
         </Text>
         <Text tone="secondary">{startInstruction(run.test)}</Text>
       </View>
       <CancelButton onPress={cancel} />
-    </>
-  );
-}
-
-function Measuring({ run }: { run: Extract<RunState, { phase: 'measuring' }> }) {
-  const cancel = usePerformanceStore((s) => s.cancel);
-  return (
-    <>
-      <Text variant="headline">{run.test.label}</Text>
-      <View accessible accessibilityLabel="Go" style={styles.center}>
-        <Text variant="hero">GO</Text>
-      </View>
-      <Card>
-        <Text tone="secondary">
-          The timing screen arrives in the next build. For now the run is armed and counted down, but nothing is
-          measured yet.
-        </Text>
-      </Card>
-      <CancelButton onPress={cancel} label="Stop" />
     </>
   );
 }
@@ -239,7 +279,10 @@ function CancelButton({ onPress, label = 'Cancel' }: { onPress: () => void; labe
         tapHaptic();
         onPress();
       }}
-      style={({ pressed }) => [styles.cancel, { backgroundColor: colors.error, opacity: pressed ? 0.7 : 1 }]}
+      style={({ pressed }) => [
+        styles.cancel,
+        { backgroundColor: colors.error, opacity: pressed ? 0.7 : 1 },
+      ]}
     >
       <Text variant="button" style={{ color: colors.onAccent }}>
         {label}
@@ -252,7 +295,22 @@ const styles = StyleSheet.create({
   group: { gap: spacing.sm },
   flex: { flex: 1 },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  center: { alignItems: 'center', justifyContent: 'center', gap: spacing.md, paddingVertical: spacing.xl },
-  hold: { minHeight: minTouchTarget, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center' },
-  cancel: { minHeight: 64, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center' },
+  center: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.md,
+    paddingVertical: spacing.xl,
+  },
+  hold: {
+    minHeight: minTouchTarget,
+    borderRadius: radius.control,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cancel: {
+    minHeight: 64,
+    borderRadius: radius.control,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

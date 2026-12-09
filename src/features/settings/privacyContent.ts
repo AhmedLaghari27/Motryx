@@ -4,7 +4,7 @@ export type PrivacyItem = { title: string; body: string };
 export const PRIVACY_ITEMS: readonly PrivacyItem[] = [
   {
     title: 'Your data stays on this phone',
-    body: 'Motryx has no account and no server. Vehicles, settings and recorded sessions are stored only on this device, and Motryx does not send them anywhere.',
+    body: 'Motryx has no account and no server. Vehicles, settings, recorded sessions and performance runs are stored on this device. Run summaries are shared only when you choose Share and select a destination.',
   },
   {
     title: 'Bluetooth',
@@ -12,11 +12,15 @@ export const PRIVACY_ITEMS: readonly PrivacyItem[] = [
   },
   {
     title: 'Location',
-    body: 'Used only on the GPS Speed screen, and only while it is open. Motryx never tracks you in the background, and your location is not saved or sent anywhere.',
+    body: 'Used by GPS Speed and performance tests while open. Motryx never tracks you in the background. Performance history saves time, distance, vehicle, date and GPS quality, but not coordinates or route traces.',
   },
   {
     title: 'What a recording holds',
     body: 'The sensor values you choose on your Cockpit, with times. Recordings contain no location. They are never recorded unless you tap Record.',
+  },
+  {
+    title: 'Performance history',
+    body: 'Arming a test saves a local checkpoint. Completed, cancelled and invalid runs remain in history, including interruptions. You can delete individual runs in Run history.',
   },
   {
     title: 'Fault codes',

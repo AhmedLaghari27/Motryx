@@ -108,6 +108,7 @@ export class GpsTracker {
       speedKmh: fix && fix.speedMps !== null ? mpsToKmh(fix.speedMps) : null,
       speedSource: fix?.source ?? null,
       fixAt: fix?.arrivedAt ?? null,
+      sampleAt: fix?.sample.t ?? null,
       maxSpeedKmh: mpsToKmh(this.maxMps),
       distanceM: this.distanceM,
       quality: gradeQuality({ freshness, accuracyM, approximate: this.approximate }),
