@@ -4,12 +4,14 @@ export type TabParamList = {
   Cockpit: undefined;
   LiveData: undefined;
   Diagnostics: undefined;
+  Speed: undefined;
   Garage: undefined;
 };
 
 export type RootStackParamList = {
   Onboarding: undefined;
   Tabs: NavigatorScreenParams<TabParamList> | undefined;
+  Performance: undefined;
   Settings: undefined;
   Connection: undefined;
   AdapterHelp: undefined;

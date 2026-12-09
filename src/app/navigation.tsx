@@ -5,6 +5,8 @@ import { Icon, LoadingState, Screen } from '@/components';
 import { ConnectionScreen } from '@/features/connection/ConnectionScreen';
 import { CockpitScreen } from '@/features/cockpit/CockpitScreen';
 import { DiagnosticsScreen } from '@/features/diagnostics/DiagnosticsScreen';
+import { PerformanceScreen } from '@/features/performance/PerformanceScreen';
+import { GpsScreen } from '@/features/gps/GpsScreen';
 import { GarageScreen } from '@/features/garage/GarageScreen';
 import { VehicleFormScreen } from '@/features/garage/VehicleFormScreen';
 import { LiveDataScreen } from '@/features/live-data/LiveDataScreen';
@@ -58,6 +60,11 @@ function Tabs() {
         options={{ tabBarIcon: ({ color, size }) => <Icon name="diagnostics" size={size} color={color} /> }}
       />
       <Tab.Screen
+        name="Speed"
+        component={GpsScreen}
+        options={{ title: 'GPS Speed', tabBarIcon: ({ color, size }) => <Icon name="gps" size={size} color={color} /> }}
+      />
+      <Tab.Screen
         name="Garage"
         component={GarageScreen}
         options={{ tabBarIcon: ({ color, size }) => <Icon name="garage" size={size} color={color} /> }}
@@ -93,6 +100,7 @@ export function RootNavigator() {
       ) : (
         <>
           <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
+          <Stack.Screen name="Performance" component={PerformanceScreen} options={{ title: 'Performance tests' }} />
           <Stack.Screen name="Settings" component={SettingsScreen} />
           <Stack.Screen name="Connection" component={ConnectionScreen} options={{ title: 'Adapter' }} />
           <Stack.Screen name="AdapterHelp" component={AdapterHelpScreen} options={{ title: 'Adapter help' }} />
