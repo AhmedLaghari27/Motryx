@@ -7,6 +7,7 @@ export type IconName =
   | 'live'
   | 'diagnostics'
   | 'garage'
+  | 'gps'
   | 'settings'
   | 'alert'
   | 'inbox'
@@ -54,6 +55,15 @@ export function Icon({ name, size = 24, color, strokeWidth = 1.8, filled = false
         <>
           <Path d="M7 4h10a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z" {...common} />
           <Path d="M9 12l2 2 4-4" {...common} />
+        </>
+      );
+      break;
+    case 'gps':
+      shapes = (
+        <>
+          <Circle cx="12" cy="12" r="6" {...common} />
+          <Circle cx="12" cy="12" r="1.5" {...common} />
+          <Path d="M12 3v3M12 18v3M3 12h3M18 12h3" {...common} />
         </>
       );
       break;

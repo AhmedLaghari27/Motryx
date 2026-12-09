@@ -11,6 +11,10 @@ export const PRIVACY_ITEMS: readonly PrivacyItem[] = [
     body: 'Used only to find and talk to your OBD-II adapter. On Android 11 and older the system also asks for Location, because it requires it to scan for Bluetooth devices. Motryx does not use your position for this.',
   },
   {
+    title: 'Location',
+    body: 'Used only on the GPS Speed screen, and only while it is open. Motryx never tracks you in the background, and your location is not saved or sent anywhere.',
+  },
+  {
     title: 'What a recording holds',
     body: 'The sensor values you choose on your Cockpit, with times. Recordings contain no location. They are never recorded unless you tap Record.',
   },

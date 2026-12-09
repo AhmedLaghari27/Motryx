@@ -5,6 +5,7 @@ import { Icon, LoadingState, Screen } from '@/components';
 import { ConnectionScreen } from '@/features/connection/ConnectionScreen';
 import { CockpitScreen } from '@/features/cockpit/CockpitScreen';
 import { DiagnosticsScreen } from '@/features/diagnostics/DiagnosticsScreen';
+import { GpsScreen } from '@/features/gps/GpsScreen';
 import { GarageScreen } from '@/features/garage/GarageScreen';
 import { VehicleFormScreen } from '@/features/garage/VehicleFormScreen';
 import { LiveDataScreen } from '@/features/live-data/LiveDataScreen';
@@ -56,6 +57,11 @@ function Tabs() {
         name="Diagnostics"
         component={DiagnosticsScreen}
         options={{ tabBarIcon: ({ color, size }) => <Icon name="diagnostics" size={size} color={color} /> }}
+      />
+      <Tab.Screen
+        name="Speed"
+        component={GpsScreen}
+        options={{ title: 'GPS Speed', tabBarIcon: ({ color, size }) => <Icon name="gps" size={size} color={color} /> }}
       />
       <Tab.Screen
         name="Garage"

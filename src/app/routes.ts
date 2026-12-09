@@ -4,6 +4,7 @@ export type TabParamList = {
   Cockpit: undefined;
   LiveData: undefined;
   Diagnostics: undefined;
+  Speed: undefined;
   Garage: undefined;
 };
 
