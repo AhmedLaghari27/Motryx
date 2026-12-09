@@ -40,9 +40,11 @@ export type SensorDef = {
   /** Canonical unit: metric. Converted only for display. */
   unit: string;
   /** Data bytes in the reply (after "41 xx") */
-  bytes: 1 | 2;
+  bytes: 1 | 2 | 3 | 5 | 7;
   /** A and B are the first and second data bytes, as in the SAE J1979 formulas */
-  decode: (a: number, b: number) => number;
+  decode: (a: number, b: number, c: number) => number;
+  /** Optional per-sensor support flag in the first data byte. */
+  supportMask?: number;
   /** Plausible limits; a decoded value outside them is an error, not a reading */
   min: number;
   max: number;
@@ -71,12 +73,20 @@ export const MODE01_SENSORS: readonly SensorDef[] = [
   { id: 'temp.ambient', pid: 0x46, label: 'Ambient air temperature', category: 'temperature', unit: '°C', bytes: 1, decode: (a) => a - 40, min: -40, max: 215, decimals: 0, source: SOURCE },
   { id: 'temp.oil', pid: 0x5c, label: 'Engine oil temperature', category: 'temperature', unit: '°C', bytes: 1, decode: (a) => a - 40, min: -40, max: 210, decimals: 0, source: SOURCE },
 
+  // Newer standard multi-sensor PIDs: byte A contains support flags.
+  { id: 'temp.coolant.sensor1', pid: 0x67, label: 'Coolant temperature (sensor 1)', category: 'temperature', unit: '°C', bytes: 3, supportMask: 1, decode: (_a, b) => b - 40, min: -40, max: 215, decimals: 0, source: SOURCE },
+  { id: 'temp.intake.sensor1', pid: 0x68, label: 'Intake air temperature (bank 1, sensor 1)', category: 'temperature', unit: '°C', bytes: 7, supportMask: 1, decode: (_a, b) => b - 40, min: -40, max: 215, decimals: 0, source: SOURCE },
+
   // Pressure & boost
   { id: 'pressure.fuel', pid: 0x0a, label: 'Fuel pressure (gauge)', category: 'pressure', unit: 'kPa', bytes: 1, decode: (a) => a * 3, min: 0, max: 765, decimals: 0, source: SOURCE },
   { id: 'pressure.map', pid: 0x0b, label: 'Intake manifold pressure', category: 'pressure', unit: 'kPa', bytes: 1, decode: (a) => a, min: 0, max: 255, decimals: 0, source: SOURCE },
   { id: 'pressure.baro', pid: 0x33, label: 'Barometric pressure', category: 'pressure', unit: 'kPa', bytes: 1, decode: (a) => a, min: 0, max: 255, decimals: 0, source: SOURCE },
 
+  { id: 'pressure.fuel.rail', pid: 0x23, label: 'Fuel rail pressure (gauge)', category: 'pressure', unit: 'kPa', bytes: 2, decode: (a, b) => word(a, b) * 10, min: 0, max: 655350, decimals: 0, source: SOURCE },
+  { id: 'pressure.fuel.rail.absolute', pid: 0x59, label: 'Fuel rail pressure (absolute)', category: 'pressure', unit: 'kPa', bytes: 2, decode: (a, b) => word(a, b) * 10, min: 0, max: 655350, decimals: 0, source: SOURCE },
+
   // Air intake & throttle
+  { id: 'air.maf.sensorA', pid: 0x66, label: 'Mass air flow (sensor A)', category: 'air-throttle', unit: 'g/s', bytes: 5, supportMask: 1, decode: (_a, b, c) => word(b, c) / 32, min: 0, max: 2047.96875, decimals: 2, source: SOURCE },
   { id: 'air.maf', pid: 0x10, label: 'Mass air flow', category: 'air-throttle', unit: 'g/s', bytes: 2, decode: (a, b) => word(a, b) / 100, min: 0, max: 655.35, decimals: 2, source: SOURCE },
   { id: 'throttle.position', pid: 0x11, label: 'Throttle position', category: 'air-throttle', unit: '%', bytes: 1, decode: (a) => percent(a), min: 0, max: 100, decimals: 1, source: SOURCE },
   { id: 'throttle.relative', pid: 0x45, label: 'Relative throttle position', category: 'air-throttle', unit: '%', bytes: 1, decode: (a) => percent(a), min: 0, max: 100, decimals: 1, source: SOURCE },

@@ -41,6 +41,7 @@ describe('registry integrity', () => {
     for (const s of MODE01_SENSORS) {
       const low = Array<number>(s.bytes).fill(0);
       const high = Array<number>(s.bytes).fill(255);
+      if (s.supportMask !== undefined) low[0] = s.supportMask;
       expect(decodeSensorBytes(s, low).ok).toBe(true);
       if (!NARROWER_THAN_BYTE_RANGE.has(s.id)) expect(decodeSensorBytes(s, high).ok).toBe(true);
     }
@@ -70,6 +71,11 @@ describe('formulas (SAE J1979 known values)', () => {
     [0x04, [0xff], 100], // load = A * 100 / 255
     [0x04, [0x00], 0],
     [0x11, [0xff], 100],
+    [0x23, [0x01, 0xf4], 5000],
+    [0x59, [0x01, 0xfe], 5100],
+    [0x66, [0x01, 0x00, 0xa0, 0x00, 0x00], 5],
+    [0x67, [0x01, 0x7b, 0x00], 83],
+    [0x68, [0x01, 0x48, 0x00, 0x00, 0x00, 0x00, 0x00], 32],
     [0x0a, [0x64], 300], // fuel pressure = 3A
     [0x0b, [0x65], 101],
     [0x33, [0x65], 101],
@@ -140,5 +146,27 @@ describe('parseMode01Response / decodeMode01', () => {
   it('formats hex with two digits', () => {
     expect(hex2(5)).toBe('05');
     expect(hex2(0xc0)).toBe('C0');
+  });
+});
+
+describe('newer multi-sensor replies', () => {
+  it.each([0x66, 0x67, 0x68])('does not display sensor 1/A when its support flag is clear: %s', (pid) => {
+    const def = sensor(pid);
+    const bytes = Array<number>(def.bytes).fill(0);
+    bytes[0] = 2; // only sensor 2/B is present
+    expect(decodeSensorBytes(def, bytes)).toEqual({ ok: false, error: 'UNSUPPORTED' });
+  });
+
+  it('reassembles a numbered intake-temperature reply before decoding', () => {
+    expect(decodeMode01(sensor(0x68), ['009', '0:416801480000', '1:000000'])).toEqual({ ok: true, value: 32 });
+  });
+
+  it.each([
+    ['009', '0:416801480000'],
+    ['009', '0:416801480000', '2:000000'],
+    ['009', '0:416801480000', '1:00000G'],
+    ['009', '0:416801480000', '009', '1:000000'],
+  ])('rejects incomplete or misordered multi-frame data: %p', (...lines) => {
+    expect(decodeMode01(sensor(0x68), lines)).toEqual({ ok: false, error: 'MALFORMED' });
   });
 });

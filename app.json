@@ -38,13 +38,23 @@
         }
       ],
       "expo-font",
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/motryx-logo.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#000000"
+        }
+      ]
     ],
     "extra": {
       "eas": {
         "projectId": "a8665345-efce-4191-96ae-ef801babece9"
       }
     },
-    "owner": "ahmed_27"
+    "owner": "ahmed_27",
+    "icon": "./assets/motryx-logo.png"
   }
 }

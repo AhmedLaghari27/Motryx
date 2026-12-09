@@ -10,11 +10,17 @@ import { useConnectionStore } from '@/state/connection.store';
 import { usePreferencesStore } from '@/state/preferences.store';
 import { spacing } from '@/theme/tokens';
 import { useNow } from '@/utils/useNow';
-import { buildCatalog, filterCatalog, type CatalogItem } from './catalog';
+import { buildCatalog, filterCatalog, type CatalogItem, type CatalogSection } from './catalog';
 import { SensorRow } from './SensorRow';
+import { HondaCvtCard } from './HondaCvtCard';
 
 const VIEWABILITY = { itemVisiblePercentThreshold: 30 } as const;
 const OWNER = 'live-data';
+
+// SectionList also extracts keys for section headers/footers during viewability updates.
+function catalogKey(item: CatalogItem | CatalogSection): string {
+  return 'sensor' in item ? item.sensor.id : item.category;
+}
 
 /** The part of the list's viewability callback we use. */
 type ViewableChange = { viewableItems: { item?: unknown }[] };
@@ -138,7 +144,8 @@ function Catalogue({ capabilities }: { capabilities: VehicleCapabilities }) {
 
       <SectionList
         sections={sections}
-        keyExtractor={(item) => item.sensor.id}
+        ListHeaderComponent={target?.simulated ? undefined : <HondaCvtCard />}
+        keyExtractor={catalogKey}
         stickySectionHeadersEnabled={false}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
