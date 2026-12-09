@@ -101,3 +101,17 @@ describe('groupSupportedSensors', () => {
     expect(grouped).toEqual({ sections: [], readableCount: 0, unreadablePids: [] });
   });
 });
+
+it('discovers newer standard sensors without requiring their older equivalents', async () => {
+  const { result } = await discover({ bitmaps: {
+    '0100': [0, 0, 0, 1],
+    '0120': [0x20, 0, 0, 1], // fuel rail gauge pressure + next range
+    '0140': [0, 0, 0, 1],
+    '0160': [0x07, 0, 0, 0], // 66, 67, 68
+  } });
+  if (!result.ok) throw new Error('expected discovery success');
+  const grouped = groupSupportedSensors(result.capabilities);
+  expect(grouped.sections.flatMap((s) => s.data.map((sensor) => sensor.id))).toEqual([
+    'temp.coolant.sensor1', 'temp.intake.sensor1', 'pressure.fuel.rail', 'air.maf.sensorA',
+  ]);
+});

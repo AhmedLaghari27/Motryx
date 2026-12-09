@@ -1,5 +1,4 @@
 diff --git a/node_modules/react-native-bluetooth-classic/android/build.gradle b/node_modules/react-native-bluetooth-classic/android/build.gradle
-index 0daf907..3262fe3 100644
 --- a/node_modules/react-native-bluetooth-classic/android/build.gradle
 +++ b/node_modules/react-native-bluetooth-classic/android/build.gradle
 @@ -1,14 +1,3 @@
@@ -17,8 +16,14 @@ index 0daf907..3262fe3 100644
  apply plugin: 'com.android.library'
  
  def getExtOrDefault(name, fallback) {
+@@ -20,1 +9,6 @@
+ android {
++    // Required by the library's debug logging on AGP 8+.
++    buildFeatures {
++        buildConfig = true
++    }
++
 diff --git a/node_modules/react-native-bluetooth-classic/android/src/main/java/kjd/reactnative/bluetooth/RNBluetoothClassicModule.java b/node_modules/react-native-bluetooth-classic/android/src/main/java/kjd/reactnative/bluetooth/RNBluetoothClassicModule.java
-index f994a0a..946f057 100644
 --- a/node_modules/react-native-bluetooth-classic/android/src/main/java/kjd/reactnative/bluetooth/RNBluetoothClassicModule.java
 +++ b/node_modules/react-native-bluetooth-classic/android/src/main/java/kjd/reactnative/bluetooth/RNBluetoothClassicModule.java
 @@ -18,7 +18,6 @@ import android.util.Log;

@@ -18,6 +18,9 @@ export function readingFromReply(def: SensorDef, reply: CommandResult, now: numb
     if (decoded.ok) {
       return { sensorId: def.id, value: decoded.value, unit: def.unit, status: 'live', source: def.source, timestamp: now };
     }
+    if (decoded.error === 'UNSUPPORTED') {
+      return { sensorId: def.id, value: null, unit: def.unit, status: 'unsupported', source: def.source, timestamp: null };
+    }
     return errorReading(
       def,
       decoded.error,

@@ -34,11 +34,14 @@ describe('catalog', () => {
       ['temp.intake', 'supported'],
       ['temp.ambient', 'unknown'],
       ['temp.oil', 'unknown'],
+      ['temp.coolant.sensor1', 'unknown'],
+      ['temp.intake.sensor1', 'unknown'],
     ]);
 
     const air = sections.find((s) => s.category === 'air-throttle');
     // "unknown" (never asked) sorts before "unsupported" (asked, and the car said no)
     expect(air?.data.map((i) => [i.sensor.id, i.availability])).toEqual([
+      ['air.maf.sensorA', 'unknown'],
       ['throttle.relative', 'unknown'],
       ['throttle.pedal', 'unknown'],
       ['air.maf', 'unsupported'],
