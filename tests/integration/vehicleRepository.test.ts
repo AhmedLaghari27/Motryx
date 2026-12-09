@@ -69,8 +69,8 @@ describe('vehicle repository (real SQL)', () => {
   });
 
   it('migrates a new database to the latest version and is safe to run again', async () => {
-    expect((await db.first<{ user_version: number }>('PRAGMA user_version'))?.user_version).toBe(2);
-    await expect(runMigrations(db)).resolves.toBe(2);
+    expect((await db.first<{ user_version: number }>('PRAGMA user_version'))?.user_version).toBe(3);
+    await expect(runMigrations(db)).resolves.toBe(3);
   });
 
   it('starts empty with no active vehicle', async () => {
@@ -81,7 +81,13 @@ describe('vehicle repository (real SQL)', () => {
   it('saves and reads back a vehicle, keeping unknown details as null', async () => {
     await createVehicle(db, fields('Daily'), 'v1', 1000);
     expect(await getVehicle(db, 'v1')).toEqual({
-      id: 'v1', nickname: 'Daily', make: null, model: null, year: null, createdAt: 1000, updatedAt: 1000,
+      id: 'v1',
+      nickname: 'Daily',
+      make: null,
+      model: null,
+      year: null,
+      createdAt: 1000,
+      updatedAt: 1000,
     });
   });
 
@@ -103,7 +109,12 @@ describe('vehicle repository (real SQL)', () => {
 
   it('updates details and bumps updatedAt only', async () => {
     await createVehicle(db, fields('Daily'), 'v1', 1000);
-    const updated = await updateVehicle(db, 'v1', fields('Daily', { make: 'Toyota', year: 2018 }), 2000);
+    const updated = await updateVehicle(
+      db,
+      'v1',
+      fields('Daily', { make: 'Toyota', year: 2018 }),
+      2000,
+    );
     expect(updated).toMatchObject({ make: 'Toyota', year: 2018, createdAt: 1000, updatedAt: 2000 });
   });
 

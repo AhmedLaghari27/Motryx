@@ -1,13 +1,21 @@
-import { armBlockers, COUNTDOWN_MS, STOPPED_FIXES, STOPPED_KMH, type Blocker, type GpsInput } from './arming';
+import { emptyMeasurement, measure, type Measurement, type TimingFix } from './measurement';
+import {
+  armBlockers,
+  COUNTDOWN_MS,
+  STOPPED_FIXES,
+  STOPPED_KMH,
+  type Blocker,
+  type GpsInput,
+} from './arming';
 import type { TestDef } from './tests';
 
 export type CancelReason = 'user' | 'gps' | 'moved' | 'permission';
-export type InvalidReason = 'signal-lost' | 'low-quality' | 'permission-revoked';
+export type InvalidReason = 'signal-lost' | 'low-quality' | 'permission-revoked' | 'interrupted';
 
 /**
  * idle → ready → countdown → measuring, with cancelled and invalid as the ways out.
  * Before the run starts, a problem cancels it. Once measuring, a problem makes the run invalid.
- * What happens while measuring (timing, crossing the finish) is the run screen's job.
+ * Accepted fixes drive measurement and automatic finish; UI timers never determine a result.
  */
 export type RunState =
   | { phase: 'idle' }
@@ -20,8 +28,16 @@ export type RunState =
       lastSamples: number;
       gps: GpsInput | null;
     }
-  | { phase: 'countdown'; test: TestDef; endsAt: number; stoppedFixes: number; lastSamples: number; gps: GpsInput | null }
-  | { phase: 'measuring'; test: TestDef; goAt: number }
+  | {
+      phase: 'countdown';
+      test: TestDef;
+      endsAt: number;
+      stoppedFixes: number;
+      lastSamples: number;
+      gps: GpsInput | null;
+    }
+  | { phase: 'measuring'; test: TestDef; goAt: number; measurement?: Measurement }
+  | { phase: 'completed'; test: TestDef; measurement: Measurement }
   | { phase: 'cancelled'; test: TestDef; reason: CancelReason }
   | { phase: 'invalid'; test: TestDef; reason: InvalidReason };
 
@@ -32,6 +48,8 @@ export type RunEvent =
   | { type: 'ARM'; now: number }
   | { type: 'TICK'; now: number }
   | { type: 'GPS'; gps: GpsInput }
+  | { type: 'FIX'; fix: TimingFix }
+  | { type: 'INTERRUPT' }
   | { type: 'GPS_LOST' }
   | { type: 'PERMISSION_LOST' }
   | { type: 'CANCEL' }
@@ -41,7 +59,12 @@ export const IDLE: RunState = { phase: 'idle' };
 
 export function readyBlockers(state: RunState): Blocker[] {
   if (state.phase !== 'ready') return [];
-  return armBlockers({ test: state.test, safetyAck: state.safetyAck, gps: state.gps, stoppedFixes: state.stoppedFixes });
+  return armBlockers({
+    test: state.test,
+    safetyAck: state.safetyAck,
+    gps: state.gps,
+    stoppedFixes: state.stoppedFixes,
+  });
 }
 
 const GPS_BLOCKERS: Blocker[] = ['no-fix', 'quality', 'approximate'];
@@ -51,7 +74,14 @@ export function reduce(state: RunState, event: RunEvent): RunState {
     case 'SELECT':
       if (state.phase === 'countdown' || state.phase === 'measuring') return state;
       // Every selection starts without the safety confirmation: it is given again each time.
-      return { phase: 'ready', test: event.test, safetyAck: false, stoppedFixes: 0, lastSamples: 0, gps: null };
+      return {
+        phase: 'ready',
+        test: event.test,
+        safetyAck: false,
+        stoppedFixes: 0,
+        lastSamples: 0,
+        gps: null,
+      };
 
     case 'ACK_SAFETY':
       return state.phase === 'ready' ? { ...state, safetyAck: event.value } : state;
@@ -80,7 +110,12 @@ export function reduce(state: RunState, event: RunEvent): RunState {
 
     case 'TICK':
       if (state.phase === 'countdown' && event.now >= state.endsAt) {
-        return { phase: 'measuring', test: state.test, goAt: state.endsAt };
+        return {
+          phase: 'measuring',
+          test: state.test,
+          goAt: state.endsAt,
+          measurement: emptyMeasurement(),
+        };
       }
       return state;
 
@@ -89,7 +124,12 @@ export function reduce(state: RunState, event: RunEvent): RunState {
         if (event.gps.freshness === 'lost' || event.gps.freshness === 'none') {
           return { phase: 'invalid', test: state.test, reason: 'signal-lost' };
         }
-        if (event.gps.quality === 'poor' || event.gps.quality === 'none') {
+        if (
+          event.gps.approximate ||
+          event.gps.freshness === 'stale' ||
+          event.gps.quality === 'poor' ||
+          event.gps.quality === 'none'
+        ) {
           return { phase: 'invalid', test: state.test, reason: 'low-quality' };
         }
         return state;
@@ -102,27 +142,61 @@ export function reduce(state: RunState, event: RunEvent): RunState {
       if (event.gps.freshness !== 'live') stoppedFixes = 0;
       else if (isNew) {
         stoppedFixes =
-          event.gps.speedKmh !== null && event.gps.speedKmh <= STOPPED_KMH ? Math.min(stoppedFixes + 1, STOPPED_FIXES) : 0;
+          event.gps.speedKmh !== null && event.gps.speedKmh <= STOPPED_KMH
+            ? Math.min(stoppedFixes + 1, STOPPED_FIXES)
+            : 0;
       }
       const next = { ...state, gps: event.gps, stoppedFixes, lastSamples: event.gps.samples };
 
       if (state.phase === 'countdown') {
-        const blockers = armBlockers({ test: state.test, safetyAck: true, gps: event.gps, stoppedFixes });
-        if (blockers.some((b) => GPS_BLOCKERS.includes(b))) return { phase: 'cancelled', test: state.test, reason: 'gps' };
+        const blockers = armBlockers({
+          test: state.test,
+          safetyAck: true,
+          gps: event.gps,
+          stoppedFixes,
+        });
+        if (blockers.some((b) => GPS_BLOCKERS.includes(b)))
+          return { phase: 'cancelled', test: state.test, reason: 'gps' };
         if (blockers.length > 0) return { phase: 'cancelled', test: state.test, reason: 'moved' };
       }
       return next;
     }
 
+    case 'FIX': {
+      if (state.phase !== 'measuring' || event.fix.t < state.goAt - 2000) return state;
+      const measurement = measure(
+        state.measurement ?? emptyMeasurement(),
+        state.test,
+        event.fix,
+        state.goAt,
+      );
+      if (measurement.finished && measurement.elapsedMs <= 0)
+        return { phase: 'invalid', test: state.test, reason: 'low-quality' };
+      return measurement.finished
+        ? { phase: 'completed', test: state.test, measurement }
+        : { ...state, measurement };
+    }
+
+    case 'INTERRUPT':
+      if (state.phase === 'measuring')
+        return { phase: 'invalid', test: state.test, reason: 'interrupted' };
+      if (state.phase === 'countdown')
+        return { phase: 'cancelled', test: state.test, reason: 'user' };
+      return state;
+
     case 'GPS_LOST':
-      if (state.phase === 'measuring') return { phase: 'invalid', test: state.test, reason: 'signal-lost' };
-      if (state.phase === 'countdown') return { phase: 'cancelled', test: state.test, reason: 'gps' };
+      if (state.phase === 'measuring')
+        return { phase: 'invalid', test: state.test, reason: 'signal-lost' };
+      if (state.phase === 'countdown')
+        return { phase: 'cancelled', test: state.test, reason: 'gps' };
       if (state.phase === 'ready') return { ...state, gps: null, stoppedFixes: 0 };
       return state;
 
     case 'PERMISSION_LOST':
-      if (state.phase === 'measuring') return { phase: 'invalid', test: state.test, reason: 'permission-revoked' };
-      if (state.phase === 'countdown') return { phase: 'cancelled', test: state.test, reason: 'permission' };
+      if (state.phase === 'measuring')
+        return { phase: 'invalid', test: state.test, reason: 'permission-revoked' };
+      if (state.phase === 'countdown')
+        return { phase: 'cancelled', test: state.test, reason: 'permission' };
       if (state.phase === 'ready') return { ...state, gps: null, stoppedFixes: 0 };
       return state;
   }

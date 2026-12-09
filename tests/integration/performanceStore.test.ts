@@ -31,10 +31,13 @@ async function setup() {
   const perf = createPerformanceStore({ gps, now: () => now, tickMs: 100 });
   await gps.getState().start('test');
   let n = 0;
+  let lastT = T0 - 1000;
   /** A fresh fix, standing still unless said otherwise. */
   const fix = (speedMps = 0, accuracyM = 3) => {
     n += 1;
-    source.onSample?.({ t: T0 + n * 1000, lat: 10, lon: 20 + n * 1e-9, speedMps, accuracyM });
+    now = Math.max(now, lastT + 1000);
+    lastT = now;
+    source.onSample?.({ t: now, lat: 10, lon: 20 + n * 1e-9, speedMps, accuracyM });
   };
   const advance = (ms: number) => {
     now += ms;
@@ -182,4 +185,33 @@ describe('performance store', () => {
     // one fix counted from the live snapshot, not zero
     expect(readyBlockers(perf.getState().run)).not.toContain('no-fix');
   });
+});
+
+it('times a real GPS trace without OBD, automatically finishes and freezes the result', async () => {
+  const { perf, gps, fix, advance } = await setup();
+  perf.setState({ run: { phase: 'measuring', test: STANDING, goAt: T0 } });
+  fix();
+  advance(1000);
+  fix(10);
+  advance(1000);
+  fix(20);
+  advance(1000);
+  fix(30);
+  const result = perf.getState().run;
+  expect(result.phase).toBe('completed');
+  if (result.phase !== 'completed') throw Error('run did not finish');
+  expect(result.measurement.elapsedMs).toBeCloseTo(2750);
+  expect(result.measurement.coarse).toBe(true);
+  advance(1000);
+  fix(35);
+  expect(perf.getState().run).toBe(result);
+  gps.getState().stop('test');
+});
+
+it('rejects delayed sensor fixes even when they arrived just now', async () => {
+  const { perf, source, advance } = await setup();
+  advance(10_000);
+  perf.setState({ run: { phase: 'measuring', test: STANDING, goAt: T0 + 10_000 } });
+  source.onSample?.({ t: T0, lat: 10, lon: 20, speedMps: 0, accuracyM: 3 });
+  expect(perf.getState().run).toMatchObject({ phase: 'invalid', reason: 'signal-lost' });
 });

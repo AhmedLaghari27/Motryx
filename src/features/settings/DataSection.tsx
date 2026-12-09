@@ -10,14 +10,15 @@ type Kind = 'sessions' | 'everything';
 const COPY: Record<Kind, { open: string; warning: string; hold: string; done: string }> = {
   sessions: {
     open: 'Delete recorded sessions…',
-    warning: 'This deletes every recorded session and its readings. Your vehicles and settings stay.',
+    warning:
+      'This deletes every recorded session and its readings. Your vehicles and settings stay.',
     hold: 'Hold for 2 seconds to delete sessions',
     done: 'Recorded sessions deleted.',
   },
   everything: {
     open: 'Erase all Motryx data…',
     warning:
-      'This deletes your vehicles, recorded sessions and settings, and shows the welcome screens again. It cannot be undone.',
+      'This deletes your vehicles, recorded sessions, performance runs and settings, and shows the welcome screens again. It cannot be undone.',
     hold: 'Hold for 2 seconds to erase everything',
     done: 'All data erased.',
   },
@@ -48,7 +49,10 @@ export function DataSection() {
               accessibilityLabel={COPY[kind].hold}
               delayLongPress={2000}
               onLongPress={() => void run(kind)}
-              style={({ pressed }) => [styles.hold, { backgroundColor: colors.error, opacity: pressed ? 0.7 : 1 }]}
+              style={({ pressed }) => [
+                styles.hold,
+                { backgroundColor: colors.error, opacity: pressed ? 0.7 : 1 },
+              ]}
             >
               <Text variant="button" style={{ color: colors.onAccent }}>
                 {COPY[kind].hold}
@@ -73,5 +77,10 @@ export function DataSection() {
 }
 
 const styles = StyleSheet.create({
-  hold: { minHeight: minTouchTarget, borderRadius: radius.control, alignItems: 'center', justifyContent: 'center' },
+  hold: {
+    minHeight: minTouchTarget,
+    borderRadius: radius.control,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

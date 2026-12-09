@@ -1,3 +1,5 @@
+import { usePerformanceStore } from './performance.store';
+import { useRunHistoryStore } from './runHistory.store';
 import { getDatabase } from '@/data/database/database';
 import { eraseAllRows } from '@/data/repositories/dataRepository';
 import { deleteAllSessions } from '@/data/repositories/sessionRepository';
@@ -22,7 +24,11 @@ export async function eraseSessions(): Promise<boolean> {
 export async function eraseEverything(): Promise<boolean> {
   try {
     await useRecordingStore.getState().stop();
+    usePerformanceStore.getState().cancel();
+    usePerformanceStore.getState().reset();
+    await useRunHistoryStore.getState().flush();
     await eraseAllRows(await getDatabase());
+    useRunHistoryStore.getState().clearMemory();
     await usePreferencesStore.getState().reset();
     await useVehicleStore.getState().load();
     await useOnboardingStore.getState().reopen();

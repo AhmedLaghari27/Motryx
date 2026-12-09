@@ -1,3 +1,5 @@
+import { AppState } from 'react-native';
+import { emptyMeasurement } from '@/core/performance/measurement';
 /* eslint-disable @typescript-eslint/no-require-imports -- jest.mock factories must use require */
 import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
@@ -23,7 +25,11 @@ jest.mock('react-native-reanimated', () => {
   };
 });
 jest.mock('@/data/kvStorage', () => ({
-  kvStorage: { getItem: async () => null, setItem: async () => undefined, removeItem: async () => undefined },
+  kvStorage: {
+    getItem: async () => null,
+    setItem: async () => undefined,
+    removeItem: async () => undefined,
+  },
 }));
 jest.mock('@/core/gps/expoLocationSource', () => ({ ExpoLocationSource: class {} }));
 jest.mock('expo-keep-awake', () => ({
@@ -38,7 +44,9 @@ jest.mock('expo-haptics', () => ({
 }));
 jest.mock('@react-navigation/native', () => {
   const React = require('react');
-  return { useFocusEffect: (effect: () => void | (() => void)) => React.useEffect(effect, [effect]) };
+  return {
+    useFocusEffect: (effect: () => void | (() => void)) => React.useEffect(effect, [effect]),
+  };
 });
 jest.mock('@/theme/ThemeProvider', () => {
   const { colorsByMode } = jest.requireActual('@/theme/tokens');
@@ -54,14 +62,22 @@ let t = Date.now();
 async function fix(speedMps = 0, accuracyM = 3) {
   t += 1000;
   tracker.push({ t, lat: 10, lon: 20, speedMps, accuracyM }, Date.now());
-  await act(async () => useGpsStore.setState({ status: 'running', snapshot: tracker.snapshot(Date.now()) }));
+  await act(async () =>
+    useGpsStore.setState({ status: 'running', snapshot: tracker.snapshot(Date.now()) }),
+  );
 }
 
 beforeEach(() => {
   jest.clearAllMocks();
   tracker.clear();
   usePerformanceStore.setState({ run: { phase: 'idle' } });
-  useGpsStore.setState({ status: 'running', problem: null, start, stop, snapshot: tracker.snapshot(Date.now()) });
+  useGpsStore.setState({
+    status: 'running',
+    problem: null,
+    start,
+    stop,
+    snapshot: tracker.snapshot(Date.now()),
+  });
 });
 
 const STANDING = getTest('0-100kmh')!;
@@ -72,7 +88,8 @@ describe('PerformanceBody', () => {
     expect(screen.getByText('Closed course only')).toBeTruthy();
     expect(screen.getByText(/closed course where it’s legal/)).toBeTruthy();
     for (const { test } of BUILT_IN_TESTS) expect(screen.getByText(test.label)).toBeTruthy();
-    for (const group of ['Acceleration', 'Rolling', 'Distance', 'Braking']) expect(screen.getByText(group)).toBeTruthy();
+    for (const group of ['Acceleration', 'Rolling', 'Distance', 'Braking'])
+      expect(screen.getByText(group)).toBeTruthy();
   });
 
   it('starts GPS when opened and stops it, and any run, when left', async () => {
@@ -139,18 +156,27 @@ describe('PerformanceBody', () => {
     expect(usePerformanceStore.getState().run).toMatchObject({ phase: 'ready', safetyAck: false });
   });
 
-  it('shows GO and a way to stop when the countdown ends, and says timing is not built yet', async () => {
+  it('shows run instruments and stops with one tap', async () => {
     await render(<PerformanceBody />);
-    await act(async () => usePerformanceStore.setState({ run: { phase: 'measuring', test: STANDING, goAt: Date.now() } }));
-    expect(screen.getByLabelText('Go')).toBeTruthy();
-    expect(screen.getByText(/timing screen arrives in the next build/)).toBeTruthy();
+    await act(async () =>
+      usePerformanceStore.setState({
+        run: { phase: 'measuring', test: STANDING, goAt: Date.now() },
+      }),
+    );
+    expect(screen.getByText('Waiting for start')).toBeTruthy();
+    expect(screen.getByText('Elapsed time')).toBeTruthy();
+    expect(screen.getByText('Distance')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Stop'));
     expect(screen.getByText('Run cancelled')).toBeTruthy();
   });
 
   it('marks a run invalid, not cancelled, with its reason', async () => {
     await render(<PerformanceBody />);
-    await act(async () => usePerformanceStore.setState({ run: { phase: 'invalid', test: STANDING, reason: 'signal-lost' } }));
+    await act(async () =>
+      usePerformanceStore.setState({
+        run: { phase: 'invalid', test: STANDING, reason: 'signal-lost' },
+      }),
+    );
     expect(screen.getByText('Run invalid')).toBeTruthy();
     expect(screen.getByText('The run is invalid: the GPS signal was lost.')).toBeTruthy();
   });
@@ -170,4 +196,45 @@ describe('PerformanceBody', () => {
     await fireEvent.press(screen.getByLabelText('Choose 0–60 mph'));
     expect(screen.getByLabelText('Confirm closed course').props.value).toBe(false);
   });
+});
+
+it('invalidates a measuring run when the app backgrounds', async () => {
+  const listener = jest
+    .spyOn(AppState, 'addEventListener')
+    .mockImplementation(() => ({ remove: jest.fn() }));
+  const view = await render(<PerformanceBody />);
+  await act(async () =>
+    usePerformanceStore.setState({ run: { phase: 'measuring', test: STANDING, goAt: Date.now() } }),
+  );
+  const callback = listener.mock.calls.find(([event]) => event === 'change')![1];
+  await act(async () => callback('background'));
+  expect(screen.getByText('Run invalid')).toBeTruthy();
+  expect(screen.getByText(/app was interrupted/)).toBeTruthy();
+  await view.unmount();
+  listener.mockClear();
+});
+
+it('shows a finished result with no Stop control and returns to selection', async () => {
+  await render(<PerformanceBody />);
+  await act(async () =>
+    usePerformanceStore.setState({
+      run: {
+        phase: 'completed',
+        test: STANDING,
+        measurement: {
+          ...emptyMeasurement(),
+          startedAt: 1000,
+          elapsedMs: 8530,
+          speedKmh: 100,
+          distanceM: 111,
+          finished: true,
+        },
+      },
+    }),
+  );
+  expect(screen.getByText('Finished')).toBeTruthy();
+  expect(screen.getByLabelText('Elapsed time 8.5 seconds')).toBeTruthy();
+  expect(screen.queryByLabelText('Stop')).toBeNull();
+  await fireEvent.press(screen.getByText('Back to tests'));
+  expect(screen.getByText('Closed course only')).toBeTruthy();
 });

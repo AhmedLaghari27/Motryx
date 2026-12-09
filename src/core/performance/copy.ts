@@ -3,10 +3,12 @@ import { STOPPED_FIXES } from './arming';
 import type { CancelReason, InvalidReason } from './machine';
 import { startRule, type TestDef } from './tests';
 
-export const SAFETY_TEXT = 'Run tests only on a closed course where it’s legal. Never use your phone while driving.';
+export const SAFETY_TEXT =
+  'Run tests only on a closed course where it’s legal. Never use your phone while driving.';
 export const BRAKING_TEXT =
   'Braking tests are hard on the car and on you. Check that the area is clear and be ready to stop safely. Use a passenger to operate the phone.';
-export const SAFETY_CONFIRM = 'I am on a closed course where this is legal, and I am not driving while using this phone.';
+export const SAFETY_CONFIRM =
+  'I am on a closed course where this is legal, and I am not driving while using this phone.';
 
 /** "100–200 km/h" starts from "100 km/h"; "60–130 mph" from "60 mph". */
 function startSpeedText(test: TestDef): string {
@@ -50,6 +52,7 @@ export const CANCEL_TEXT: Record<CancelReason, string> = {
 };
 
 export const INVALID_TEXT: Record<InvalidReason, string> = {
+  interrupted: 'The run is invalid: the app was interrupted. Start a new run when ready.',
   'signal-lost': 'The run is invalid: the GPS signal was lost.',
   'low-quality': 'The run is invalid: GPS quality dropped during the run.',
   'permission-revoked': 'The run is invalid: location access was turned off.',

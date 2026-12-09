@@ -51,19 +51,32 @@ export const MIGRATIONS: readonly Migration[] = [
       'CREATE INDEX samples_by_session ON samples (session_id, sensor_id, t)',
     ],
   },
+  {
+    version: 3,
+    name: 'performance run history',
+    statements: [
+      'CREATE TABLE performance_runs (id TEXT PRIMARY KEY NOT NULL, created_at INTEGER NOT NULL, payload TEXT NOT NULL)',
+      'CREATE INDEX performance_runs_date ON performance_runs (created_at DESC)',
+    ],
+  },
 ];
 
 export function assertValidMigrations(migrations: readonly Migration[]): void {
   migrations.forEach((m, i) => {
     if (m.version !== i + 1) {
-      throw new Error(`Migration versions must be 1, 2, 3... in order. Found ${m.version} at position ${i + 1}.`);
+      throw new Error(
+        `Migration versions must be 1, 2, 3... in order. Found ${m.version} at position ${i + 1}.`,
+      );
     }
     if (m.statements.length === 0) throw new Error(`Migration ${m.version} has no statements.`);
   });
 }
 
 /** Applies pending migrations, each in its own transaction. Returns the resulting schema version. */
-export async function runMigrations(db: SqlDatabase, migrations: readonly Migration[] = MIGRATIONS): Promise<number> {
+export async function runMigrations(
+  db: SqlDatabase,
+  migrations: readonly Migration[] = MIGRATIONS,
+): Promise<number> {
   assertValidMigrations(migrations);
   const latest = migrations.length;
 
@@ -71,7 +84,9 @@ export async function runMigrations(db: SqlDatabase, migrations: readonly Migrat
   const current = row?.user_version ?? 0;
 
   if (current > latest) {
-    throw new Error(`Database version ${current} is newer than this app supports (${latest}). Update Motryx.`);
+    throw new Error(
+      `Database version ${current} is newer than this app supports (${latest}). Update Motryx.`,
+    );
   }
 
   for (const migration of migrations.filter((m) => m.version > current)) {

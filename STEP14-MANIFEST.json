@@ -1,0 +1,107 @@
+[
+  {
+    "path": "src/core/performance/recorder.ts",
+    "original_sha256": null,
+    "replacement_sha256": "1ca029f328c13b0d207fae980c21da72eb941971c3c5ea0d5347d7d406730c0a"
+  },
+  {
+    "path": "src/core/performance/results.ts",
+    "original_sha256": null,
+    "replacement_sha256": "d8db7cfbcfebd4c10f5a9a005ba71a864839b484c2ca555dd70d7390a6c4c2ba"
+  },
+  {
+    "path": "src/data/database/migrations.ts",
+    "original_sha256": "c8680d9c572a225862009d838599fd1f2b23412b181c43a4e03c9f9c6ff39923",
+    "replacement_sha256": "1732e39e4d0a7b2ff59725fc2a73947d99a233769ff49fee0109f548517d3b7a"
+  },
+  {
+    "path": "src/data/repositories/dataRepository.ts",
+    "original_sha256": "47c57c6c0da664b2bd997deeb6d10692c432b71354b1bf433b0f8ff52e44bf59",
+    "replacement_sha256": "24add2e57d1b39ef86c6f613cd0d7181cbbddaf909216eff64ad3aec3c7f6f8f"
+  },
+  {
+    "path": "src/data/repositories/runRepository.ts",
+    "original_sha256": null,
+    "replacement_sha256": "aeaeb9744a2acb997683f9f132b52c3fbea21854ba64c35809746e880d8a6424"
+  },
+  {
+    "path": "src/features/gps/GpsScreen.tsx",
+    "original_sha256": "80629a682439a9d1cf94160a75065f9db63b3e13aa2e53ccc75b5051843a0d6d",
+    "replacement_sha256": "d0e96cd89e91b5fba70772452c85fb65e418fd9a99bf3bd2441019ff3f132df7"
+  },
+  {
+    "path": "src/features/performance/PerformanceScreen.tsx",
+    "original_sha256": "123093576f2b813ba9437c2c18913c4320259ed9eb6a2f69a66be5840f310379",
+    "replacement_sha256": "ba85b4ef949977f06b35aec51788bce8e9845855a7c1352b9b35eac4a9c1c021"
+  },
+  {
+    "path": "src/features/performance/RunHistory.tsx",
+    "original_sha256": null,
+    "replacement_sha256": "bf64d7b99996b9ef4ee08c01a241cac12cadb09a0dade8804c4e862c52e44bab"
+  },
+  {
+    "path": "src/features/performance/RunResults.tsx",
+    "original_sha256": null,
+    "replacement_sha256": "0f32b648aed7b5e8d32fca0623ffde9ff1bc3eb5600bed2cabfc4c72b0587bbb"
+  },
+  {
+    "path": "src/features/settings/DataSection.tsx",
+    "original_sha256": "94f7c779029bca19cc7bdff972709282f6905798c1ace5ba4cd75a1fa7b6984b",
+    "replacement_sha256": "7d1277dd6bd9fc56481c48ec6aa9ad597f09a4513b493498add9eba09bab305a"
+  },
+  {
+    "path": "src/features/settings/privacyContent.ts",
+    "original_sha256": "29145cdf023d7397caa9740cb23804af1721b9a54527c40356d3bded43da01a0",
+    "replacement_sha256": "3d7b53af732392bbf6845da4830e59294abb36b6ff7172b02ba69d743423678c"
+  },
+  {
+    "path": "src/state/erase.ts",
+    "original_sha256": "bc395c201f9890234fe1be94d6afdf91ee00276d6cb14cf43b82c572463d0b1f",
+    "replacement_sha256": "b00c90deb417e2fb38c4ba035ebb7a619da25a403466ca535f8844492ea40078"
+  },
+  {
+    "path": "src/state/performance.store.ts",
+    "original_sha256": "ac78528dc813d0f1cce2ea21b98449d676a1ce74962ebed362a7d82976014ec0",
+    "replacement_sha256": "bc12835071dece27a15c1c32aadb66eab376c8b460dc7cd4bef3c4534ce37189"
+  },
+  {
+    "path": "src/state/runHistory.store.ts",
+    "original_sha256": null,
+    "replacement_sha256": "ed5aa76ea7cc0dcf40589f75d816a0e86f0fdfb76b4cc166e62b4dfc27a1551d"
+  },
+  {
+    "path": "tests/helpers/runResult.ts",
+    "original_sha256": null,
+    "replacement_sha256": "dd6160e79f7a5bebace2f9cb3bf0b6405078d171bc2ec39567596b1963d9db4f"
+  },
+  {
+    "path": "tests/integration/runHistoryScreen.test.tsx",
+    "original_sha256": null,
+    "replacement_sha256": "5dab6f73e5b3108ab37e0b56e7485233e18701204bd9cf6ee92b2baddf93de92"
+  },
+  {
+    "path": "tests/integration/runHistoryStore.test.ts",
+    "original_sha256": null,
+    "replacement_sha256": "3277928f86c7a3bccb3820b5032bf38681d676f09f08b9ce15ad6405f6e9ab0d"
+  },
+  {
+    "path": "tests/integration/runRepository.test.ts",
+    "original_sha256": null,
+    "replacement_sha256": "73863e25c7d59a47f6421916c3b0f4c041da3a8f01b57cc5874fd7611e962137"
+  },
+  {
+    "path": "tests/integration/vehicleRepository.test.ts",
+    "original_sha256": "f239ea4df285bf3a9a2b25e896ebefe67f555115e6a19b3ea5f23baf481319fc",
+    "replacement_sha256": "f7b3c7cb75625c80b2103fd4d26cd2d115e8ba5f93777d17c4173ead78229fb0"
+  },
+  {
+    "path": "tests/unit/runRecorder.test.ts",
+    "original_sha256": null,
+    "replacement_sha256": "7b6ea22437d9bc718fe084b17082842c88f160f0808f9842e5dfcb5bff90cde9"
+  },
+  {
+    "path": "tests/unit/runResults.test.ts",
+    "original_sha256": null,
+    "replacement_sha256": "259ba6f43209b3d569c66498f7f0c1d7037d0614fcace1693426f15cbd79ed82"
+  }
+]

@@ -1,0 +1,23 @@
+import type { RunResult } from '@/core/performance/results';
+export const result = (over: Partial<RunResult> = {}): RunResult => ({
+  id: 'run1',
+  testId: '0-100kmh',
+  testLabel: '0–100 km/h',
+  vehicleId: 'v1',
+  vehicleName: 'Civic',
+  createdAt: 1700000000000,
+  endedAt: 1700000010000,
+  status: 'completed',
+  reason: null,
+  elapsedMs: 8500,
+  distanceM: 110,
+  sampleCount: 20,
+  rejectedCount: 0,
+  coarse: false,
+  interpolated: true,
+  worstAccuracyM: 3,
+  minRateHz: 2,
+  appVersion: '1.0.0',
+  method: 'gps-v1-1kmh-no-rollout',
+  ...over,
+});

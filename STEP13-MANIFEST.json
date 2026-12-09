@@ -1,0 +1,62 @@
+[
+  {
+    "path": "src/core/gps/GpsTracker.ts",
+    "original_sha256": "c5ec75c9f6eded9f5db718df32688a3ccc58ad0ca7f25ea0db4b2436abf8b226",
+    "replacement_sha256": "233fdce59a2316eb3352f86535688f159c70a49d45764de21301114c010d128d"
+  },
+  {
+    "path": "src/core/gps/types.ts",
+    "original_sha256": "95ba46d0ca50411b4e6092bd2af8557b63948eca17ec65b2c0583f55a17a030b",
+    "replacement_sha256": "8f39bf2be16642de2ec7457e3d1ec86315adb1da3b3fe733c86033fc0bbdd656"
+  },
+  {
+    "path": "src/core/performance/copy.ts",
+    "original_sha256": "b0cd6d29e012fb7c2a21f22ad58329b11dc6903ff6d6cab6a9d43f7e9e67bdc3",
+    "replacement_sha256": "9fa01a487afbd87cac2c5aa795294c165320039bdfd1955b0f4bda770b64812e"
+  },
+  {
+    "path": "src/core/performance/machine.ts",
+    "original_sha256": "d92d4ad7976a6f665c9e94c81ecc46961a2abccbc5c1132ebc68ea04d6e9b154",
+    "replacement_sha256": "0606d0a1cd0b86696d177741df809abf989542a08b5887359a906b7aefae856c"
+  },
+  {
+    "path": "src/core/performance/measurement.ts",
+    "original_sha256": null,
+    "replacement_sha256": "6c9f0fae73c3dc1362214faec9e4827562004dab573242ccc711aa6d780e2ef6"
+  },
+  {
+    "path": "src/features/performance/PerformanceScreen.tsx",
+    "original_sha256": "0f22c28a546f9a842451b063acd47eee9efde0f13f071a8be33aea904d33d88c",
+    "replacement_sha256": "123093576f2b813ba9437c2c18913c4320259ed9eb6a2f69a66be5840f310379"
+  },
+  {
+    "path": "src/features/performance/RunScreen.tsx",
+    "original_sha256": null,
+    "replacement_sha256": "499939b752b6404b442c8627da503b666a21179487aed8a8895f413c7ca0f5b6"
+  },
+  {
+    "path": "src/state/performance.store.ts",
+    "original_sha256": "726de64d4767e4a36d7cad8b8a0dd2cf998f90ba0a45c9c067fb8559bcb0fda9",
+    "replacement_sha256": "ac78528dc813d0f1cce2ea21b98449d676a1ce74962ebed362a7d82976014ec0"
+  },
+  {
+    "path": "tests/integration/performanceScreen.test.tsx",
+    "original_sha256": "2c3fd18874bbbc2500d251de28acbd948816c5b4f520e6ca225033d72bb5c227",
+    "replacement_sha256": "262a641741673d0e3866d3ddd0dff15ce128a0a376c487a38190423ec311b89e"
+  },
+  {
+    "path": "tests/integration/performanceStore.test.ts",
+    "original_sha256": "c25da32a4c6d243c4b2baa66a641616b6cf0bd933fe3219180c49cf5e70324d6",
+    "replacement_sha256": "100c6f908cfc36f2db77a6b5bbf7c1764644cd832ce6d9ced496dbe1727ca8c2"
+  },
+  {
+    "path": "tests/unit/performanceMachine.test.ts",
+    "original_sha256": "a3b885efb4353c7ec60c3847e626f0781f8c54b13483539480eed151d423ff81",
+    "replacement_sha256": "f185d90d64f0c282771010b6fdab2fe1bec4fc785807968c65b918f37f5d97d7"
+  },
+  {
+    "path": "tests/unit/performanceMeasurement.test.ts",
+    "original_sha256": null,
+    "replacement_sha256": "5425d9dd482314e2141999c9cd79d3ee98ea9568bf6582996563ac995a6070b1"
+  }
+]
