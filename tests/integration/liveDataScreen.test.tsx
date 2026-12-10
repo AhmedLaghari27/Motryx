@@ -68,6 +68,12 @@ it('handles section viewability and displays incoming live readings', async () =
   // VirtualizedSectionList also calls keyExtractor for header/footer tokens.
   expect(() => list.props.keyExtractor(section, 0)).not.toThrow();
   expect(list.props.keyExtractor(item, 0)).toBe('engine.rpm');
+  expect(list.props.keyExtractor(section, 0)).toBe(`section:${section.category}`);
+  // Keys survive filtering/reordering and do not depend on the displayed section title.
+  expect(list.props.keyExtractor({ ...section, title: 'Translated title' }, 5))
+    .toBe(list.props.keyExtractor(section, 0));
+  expect(list.props.keyExtractor(item, 5)).toBe('engine.rpm');
+  expect(list.props.keyExtractor(section, 0)).not.toBe(list.props.keyExtractor(item, 0));
   await act(async () => {
     list.props.onViewableItemsChanged({ viewableItems: [
       { item: section, index: null }, { item, index: 0 },

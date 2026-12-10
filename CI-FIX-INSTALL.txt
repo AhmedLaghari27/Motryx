@@ -1,0 +1,10 @@
+Merge this ZIP into the motryx project root, replacing its two matching files.
+
+From Downloads:
+unzip -o "$HOME/Downloads/MOTRYX-CI-Fix.zip" -d "$HOME/Desktop/Car-App/motryx"
+
+Run npm run typecheck, npm run lint, and npm test. Commit and push the two changed files to the branch checked by GitHub Actions. This ZIP does not change your GitHub repository until you commit and push it.
+
+Fix: SectionList key extraction handles both sensor rows and section headers/footers. Sensor IDs are unchanged. The regression test also verifies key stability across indexes and titles. No dependencies or workflow changes.
+
+Verified locally: original failure reproduced; after fix all 62 suites / 539 tests passed, as did typecheck and lint. Remote GitHub Actions has not been rerun.

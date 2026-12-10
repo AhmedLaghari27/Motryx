@@ -13,7 +13,7 @@ import { selectActiveSensorIds, useDashboardStore } from '@/state/dashboard.stor
 import { usePreferencesStore } from '@/state/preferences.store';
 import { spacing } from '@/theme/tokens';
 import { useNow } from '@/utils/useNow';
-import { buildCatalog, filterCatalog, type CatalogItem } from './catalog';
+import { buildCatalog, filterCatalog, type CatalogItem, type CatalogSection } from './catalog';
 import { SensorRow } from './SensorRow';
 
 const VIEWABILITY = { itemVisiblePercentThreshold: 30 } as const;
@@ -146,9 +146,12 @@ function Catalogue({ capabilities }: { capabilities: VehicleCapabilities }) {
         </View>
       </View>
 
-      <SectionList
+      <SectionList<CatalogItem, CatalogSection>
         sections={sections}
-        keyExtractor={(item) => item.sensor.id}
+        // Viewability also extracts keys for section headers/footers, which have no sensor.
+        keyExtractor={(item: CatalogItem | CatalogSection) =>
+          'sensor' in item ? item.sensor.id : `section:${item.category}`
+        }
         stickySectionHeadersEnabled={false}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
