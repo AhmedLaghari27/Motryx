@@ -1,3 +1,5 @@
+import type { TileConfig, TileRange, TileStyle } from '@/core/dashboard/model';
+import { resolveRange } from '@/core/dashboard/gaugeRange';
 import { pidStatus, type PidStatus, type VehicleCapabilities } from '@/core/obd/discovery/capabilities';
 import { getSensorById, type SensorDef } from '@/core/obd/pid-registry/registry';
 
@@ -6,19 +8,20 @@ export type CockpitTile = {
   /** null until this car has said what it supports */
   availability: PidStatus | null;
   wide: boolean;
+  style: TileStyle;
+  /** The range a gauge or bar is drawn against, in the sensor's canonical unit */
+  range: TileRange;
+  /** The saved settings this tile came from, for the editor */
+  config: TileConfig;
 };
 
-/** The saved sensors in their saved order. Ids this version no longer knows are skipped. */
-export function buildTiles(
-  dashboard: readonly string[],
-  wide: readonly string[],
-  capabilities: VehicleCapabilities | null,
-): CockpitTile[] {
-  return dashboard.flatMap((id) => {
-    const sensor = getSensorById(id);
+/** The saved tiles in their saved order. Ids this version no longer knows are skipped. */
+export function buildTiles(tiles: readonly TileConfig[], capabilities: VehicleCapabilities | null): CockpitTile[] {
+  return tiles.flatMap((config) => {
+    const sensor = getSensorById(config.sensorId);
     if (!sensor) return [];
     const availability = capabilities ? pidStatus(capabilities, sensor.pid) : null;
-    return [{ sensor, availability, wide: wide.includes(id) }];
+    return [{ sensor, availability, wide: config.size === 'wide', style: config.style, range: resolveRange(sensor, config), config }];
   });
 }
 

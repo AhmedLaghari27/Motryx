@@ -4,16 +4,16 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { radius, spacing } from '@/theme/tokens';
 import { Text } from './Text';
 
-type Props = { label: string; selected: boolean; onPress: () => void };
+type Props = { label: string; selected: boolean; onPress: () => void; accessibilityLabel?: string };
 
 /** A filter chip. The selected state shows in text weight and border, not color alone. */
-export function Chip({ label, selected, onPress }: Props) {
+export function Chip({ label, selected, onPress, accessibilityLabel }: Props) {
   const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       hitSlop={{ top: 6, bottom: 6 }}
       onPress={onPress}
       style={[

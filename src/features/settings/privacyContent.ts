@@ -4,7 +4,7 @@ export type PrivacyItem = { title: string; body: string };
 export const PRIVACY_ITEMS: readonly PrivacyItem[] = [
   {
     title: 'Your data stays on this phone',
-    body: 'Motryx has no account and no server. Vehicles, settings, recorded sessions and performance runs are stored on this device. Run summaries are shared only when you choose Share and select a destination.',
+    body: 'Motryx has no account and no server. Vehicles, settings, cockpit layouts, recorded sessions and performance runs are stored on this device. Run summaries are shared only when you choose Share and select a destination.',
   },
   {
     title: 'Bluetooth',
@@ -17,6 +17,10 @@ export const PRIVACY_ITEMS: readonly PrivacyItem[] = [
   {
     title: 'What a recording holds',
     body: 'The sensor values you choose on your Cockpit, with times. Recordings contain no location. They are never recorded unless you tap Record.',
+  },
+  {
+    title: 'Cockpit layouts',
+    body: 'Your saved layouts, pages, gauge styles and ranges are stored on this phone only. They hold sensor names and display choices, no readings.',
   },
   {
     title: 'Performance history',

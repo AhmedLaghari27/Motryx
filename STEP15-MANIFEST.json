@@ -1,0 +1,157 @@
+[
+  {
+    "path": "src/core/dashboard/gaugeRange.ts",
+    "original_sha256": null,
+    "replacement_sha256": "5a13d96ec203a3ab77e43d7e4c6084d35c4025e779bec296b37b4504ba2e06fc"
+  },
+  {
+    "path": "src/core/dashboard/model.ts",
+    "original_sha256": null,
+    "replacement_sha256": "51b52325d4d4f35cb4dbaf4281e9ab9ff2e5877a0000e4e6643770addd0ad279"
+  },
+  {
+    "path": "src/data/repositories/dashboardRepository.ts",
+    "original_sha256": null,
+    "replacement_sha256": "39f69650f71e8e7f50954b9328af71789b8fe3660f599387addb33acb82f5316"
+  },
+  {
+    "path": "src/features/cockpit/CockpitSwitcher.tsx",
+    "original_sha256": null,
+    "replacement_sha256": "09f5584961fc9c37c33e2fb047d5d898dface7e4d6766ae7de8fc54d91c7d313"
+  },
+  {
+    "path": "src/features/cockpit/LayoutManager.tsx",
+    "original_sha256": null,
+    "replacement_sha256": "d582e14a5715a513bed528461c0ee89892a07729b153d2181210aaec9cdf98eb"
+  },
+  {
+    "path": "src/features/cockpit/NameEditor.tsx",
+    "original_sha256": null,
+    "replacement_sha256": "8b4cfa5430b7731000685bca08bb044eb04848b98f298d24eec2ef7a657c4b79"
+  },
+  {
+    "path": "src/features/cockpit/RangeEditor.tsx",
+    "original_sha256": null,
+    "replacement_sha256": "667bbc15d84b2bb2508766c38263453a9e0bd879b7855f465b94e7fa41449647"
+  },
+  {
+    "path": "src/features/cockpit/TileSettings.tsx",
+    "original_sha256": null,
+    "replacement_sha256": "85f158d11005bfa855d613a6a6a610969d8fbcec132b25d64789da6ba8f8c906"
+  },
+  {
+    "path": "src/state/dashboard.store.ts",
+    "original_sha256": null,
+    "replacement_sha256": "327fa9384d30227d9f083dd7da39345b6ebae16e842678b0db7ff8e2f0368478"
+  },
+  {
+    "path": "tests/helpers/dashboard.ts",
+    "original_sha256": null,
+    "replacement_sha256": "7d348c197a590650b903c550ab36ea8a3c45832f9d59473b452c47a87cd837f4"
+  },
+  {
+    "path": "tests/integration/dashboardEditor.test.tsx",
+    "original_sha256": null,
+    "replacement_sha256": "890f8b4a7f71b86fb7d60f3c77fa887bf17edc211b3069d6a1e1339d7426865f"
+  },
+  {
+    "path": "tests/integration/dashboardStore.test.ts",
+    "original_sha256": null,
+    "replacement_sha256": "149f7b8fa8237761bfb55443ef2ed18d34af0b31d160931bfaa9c2aa41d5e153"
+  },
+  {
+    "path": "tests/integration/liveDataCockpit.test.tsx",
+    "original_sha256": null,
+    "replacement_sha256": "6afa3792f1e056e4f8ac437c9de76c3b980e4136945b79705c250867c03a2ed3"
+  },
+  {
+    "path": "tests/unit/dashboardModel.test.ts",
+    "original_sha256": null,
+    "replacement_sha256": "a3dcc18a7691089f41179039debdaf7c0518fd2f4da11498a831819a7ae0b185"
+  },
+  {
+    "path": "tests/unit/gaugeRange.test.ts",
+    "original_sha256": null,
+    "replacement_sha256": "da484e2e9c0ac134884356a93bd245721d27c2925fb4265890144ccf5f5c4aa7"
+  },
+  {
+    "path": "src/app/App.tsx",
+    "original_sha256": "5fa3b0dcaab04d63ed8703f92acab416aca88c32218694beb3bf4e45737f8e80",
+    "replacement_sha256": "e82d1997a704fb8f11bf46cabfb414618bf8589a06561257a4caaff84a10f1b2"
+  },
+  {
+    "path": "src/components/Chip.tsx",
+    "original_sha256": "e6d5b83b50722c01dc9c0366abeeca9339d00e2cad6e5adcfff7048db0eb0bf2",
+    "replacement_sha256": "b65fbc3b15f1ea7aa4b1adb3526193436915d46eb066c0c7b9c8ae8f6d2f5d1a"
+  },
+  {
+    "path": "src/components/ReadingTile.tsx",
+    "original_sha256": "841d59a04820e05da1b6364c327f8fb83dd5977ff72b0438cda89c1bca57cdee",
+    "replacement_sha256": "d935f060d7c4ad1507e94f2461345b14ed90c8d4440d6dbd98e843c4878da398"
+  },
+  {
+    "path": "src/data/repositories/preferencesRepository.ts",
+    "original_sha256": "a1aa953659ed5f8c517436a8bd8a83141c8a500313093c34f0c93e0ccbe0549d",
+    "replacement_sha256": "f4fef5f8879f1f82a979ce4fa2f34c0765ea6efa163ed74cce33f823c0ec1e1d"
+  },
+  {
+    "path": "src/features/cockpit/CockpitEditor.tsx",
+    "original_sha256": "078ce5762640978f067367b4893c582bcc4d1d110b2844a0ab1110be14db4063",
+    "replacement_sha256": "b0cc3b0028e3d5e6bbd6760f2835944937e9672720acf0f290e5ffec1f7eb116"
+  },
+  {
+    "path": "src/features/cockpit/CockpitScreen.tsx",
+    "original_sha256": "d75ce31ac248acc75cdc60d2ea065b0d940e7ba32824fec7417288d85b957046",
+    "replacement_sha256": "33a4a30b1af9aeced9d0ced68065a6f30bf70017e7fc2c6d69c205e2abbf1d39"
+  },
+  {
+    "path": "src/features/cockpit/CockpitTileView.tsx",
+    "original_sha256": "8ca956ece302f564e8f1b8e2c6d905476c984f3f85cbabaa6f76b21a719beb28",
+    "replacement_sha256": "01d758dee98183db0617b6dd2cc6037cdf2dd0176623c989c2948951a7406fbe"
+  },
+  {
+    "path": "src/features/cockpit/layout.ts",
+    "original_sha256": "7d08fc6e20241ea6866205464aeae08300de65e8999264b9fa46715bcd50708f",
+    "replacement_sha256": "12f8d9c10e2b53130bb0024d978f3e5c7885f1f0229b0a0c216423530d6dc03d"
+  },
+  {
+    "path": "src/features/live-data/LiveDataScreen.tsx",
+    "original_sha256": "4859ea5fe2297535562fc944c26f277b84e86fe01237fe6cecbd29b6c2ed2211",
+    "replacement_sha256": "4412864fa9bbb15694cd41d118c50308837e61546138e012af203e53225f587a"
+  },
+  {
+    "path": "src/features/settings/privacyContent.ts",
+    "original_sha256": "3d7b53af732392bbf6845da4830e59294abb36b6ff7172b02ba69d743423678c",
+    "replacement_sha256": "d9f233468a812ad9ee6c842c8d9d225bf88632883c9a116db2f94f6a9a8e7bb9"
+  },
+  {
+    "path": "src/state/erase.ts",
+    "original_sha256": "b00c90deb417e2fb38c4ba035ebb7a619da25a403466ca535f8844492ea40078",
+    "replacement_sha256": "221ad1a05fd514c0b6f9a5c548102c13d77d274cfc6fcdcf72138f8176003e90"
+  },
+  {
+    "path": "src/state/preferences.store.ts",
+    "original_sha256": "bdc517420eb3a969c92dde0a3e29795be848aee4cb467b5b32745ea5d674d324",
+    "replacement_sha256": "5433a41d748b3f2c2d6119cb6ae8543e251255abdb1b52532a80adbc22cadd7e"
+  },
+  {
+    "path": "src/state/recording.store.ts",
+    "original_sha256": "c7b02fe34e7b11dbb0d4449b39fdc668f002712118e86fa7ac5522231c6feab3",
+    "replacement_sha256": "a29683272e6d7142709271ebdb987783828cc960cec4b2cb3b3c70df39be085d"
+  },
+  {
+    "path": "tests/integration/cockpitScreen.test.tsx",
+    "original_sha256": "3a07632bd67106e095cc01b292f30fdce3625282fc243000674f434169f76e82",
+    "replacement_sha256": "da5eca830b7d223e27a1926b0c3f6c37ca6f038ca71b26423a3c6633cb00c53e"
+  },
+  {
+    "path": "tests/integration/recordingStore.test.ts",
+    "original_sha256": "168a37d2a7fd522fcb89bb7b8f714a69cc4b16ba42146142cc1972d6850d15b7",
+    "replacement_sha256": "de43d658cc28bae8e87d6c409522ba485d21162b64fde7e6eb0055c8eef8fad3"
+  },
+  {
+    "path": "tests/unit/cockpit.test.ts",
+    "original_sha256": "ca028acb9bad3c7f092939a19119c7ecf53cd5c4fd9311c5702c8adca1c84300",
+    "replacement_sha256": "a7430c93868ede6e6e17bd544bfedfddeed0f0492341340daea2060502c78ba4"
+  }
+]

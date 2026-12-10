@@ -9,7 +9,7 @@ import {
 } from '@/data/repositories/preferencesRepository';
 import { POLL_SPEEDS, type PollSpeed } from '@/core/obd/polling/pollConfig';
 import { poller } from '@/core/telemetry/instances';
-import { moveId, toggleId } from '@/utils/lists';
+import { toggleId } from '@/utils/lists';
 import type { UnitSystem } from '@/utils/units';
 
 type PreferencesStore = {
@@ -18,11 +18,6 @@ type PreferencesStore = {
   hydrate: () => Promise<void>;
   setUnitSystem: (system: UnitSystem) => void;
   toggleFavorite: (sensorId: string) => void;
-  /** Adds or removes a sensor on the cockpit dashboard. */
-  toggleDashboard: (sensorId: string) => void;
-  /** Moves a cockpit sensor one step earlier (-1) or later (1). */
-  moveDashboard: (sensorId: string, step: -1 | 1) => void;
-  toggleWide: (sensorId: string) => void;
   setLastAdapter: (adapter: Preferences['lastAdapter']) => void;
   setPollSpeed: (speed: PollSpeed) => void;
   /** Back to defaults, also on disk. Used when all data is erased. */
@@ -46,9 +41,6 @@ export const usePreferencesStore = create<PreferencesStore>((set, get) => {
     },
     setUnitSystem: (unitSystem) => update({ unitSystem }),
     toggleFavorite: (id) => update({ favorites: toggleId(get().prefs.favorites, id) }),
-    toggleDashboard: (id) => update({ dashboard: toggleId(get().prefs.dashboard, id) }),
-    moveDashboard: (id, step) => update({ dashboard: moveId(get().prefs.dashboard, id, step) }),
-    toggleWide: (id) => update({ wide: toggleId(get().prefs.wide, id) }),
     setLastAdapter: (lastAdapter) => update({ lastAdapter }),
     setPollSpeed: (pollSpeed) => {
       poller.setIntervals(POLL_SPEEDS[pollSpeed]);

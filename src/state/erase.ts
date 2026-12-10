@@ -3,6 +3,7 @@ import { useRunHistoryStore } from './runHistory.store';
 import { getDatabase } from '@/data/database/database';
 import { eraseAllRows } from '@/data/repositories/dataRepository';
 import { deleteAllSessions } from '@/data/repositories/sessionRepository';
+import { useDashboardStore } from './dashboard.store';
 import { useOnboardingStore } from './onboarding.store';
 import { usePreferencesStore } from './preferences.store';
 import { useRecordingStore } from './recording.store';
@@ -30,6 +31,7 @@ export async function eraseEverything(): Promise<boolean> {
     await eraseAllRows(await getDatabase());
     useRunHistoryStore.getState().clearMemory();
     await usePreferencesStore.getState().reset();
+    await useDashboardStore.getState().reset();
     await useVehicleStore.getState().load();
     await useOnboardingStore.getState().reopen();
     return true;

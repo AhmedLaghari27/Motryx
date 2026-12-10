@@ -13,7 +13,7 @@ import {
 import { newId } from '@/utils/id';
 import { useConnectionStore } from './connection.store';
 import { useDiscoveryStore } from './discovery.store';
-import { usePreferencesStore } from './preferences.store';
+import { selectActiveSensorIds, useDashboardStore } from './dashboard.store';
 import { useVehicleStore } from './vehicle.store';
 
 const OWNER = 'recording';
@@ -51,7 +51,7 @@ export const useRecordingStore = create<RecordingStore>((set) => {
         set({ problem: 'Connect to your car first.' });
         return;
       }
-      const chosen = usePreferencesStore.getState().prefs.dashboard.filter((id) => {
+      const chosen = selectActiveSensorIds(useDashboardStore.getState()).filter((id) => {
         const sensor = getSensorById(id);
         return sensor !== null && pidStatus(capabilities, sensor.pid) === 'supported';
       });

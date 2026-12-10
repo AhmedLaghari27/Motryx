@@ -3,9 +3,11 @@ import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '@/app/routes';
-import { Badge, Button, EmptyState, Screen, Text } from '@/components';
+import { Badge, Button, EmptyState, LoadingState, Screen, Text } from '@/components';
+import { activeLayout, activePage } from '@/core/dashboard/model';
 import { poller } from '@/core/telemetry/instances';
 import { useConnectionStore } from '@/state/connection.store';
+import { useDashboardStore } from '@/state/dashboard.store';
 import { useDiscoveryStore } from '@/state/discovery.store';
 import { useRecordingStore } from '@/state/recording.store';
 import { formatDuration } from '@/utils/duration';
@@ -13,6 +15,7 @@ import { usePreferencesStore } from '@/state/preferences.store';
 import { spacing } from '@/theme/tokens';
 import { useNow } from '@/utils/useNow';
 import { CockpitEditor } from './CockpitEditor';
+import { CockpitSwitcher } from './CockpitSwitcher';
 import { CockpitTileView } from './CockpitTileView';
 import { buildTiles, tileWidth } from './layout';
 
@@ -26,7 +29,10 @@ export function CockpitScreen() {
   const capabilities = useDiscoveryStore((s) => s.capabilities);
   const discoveryFailed = useDiscoveryStore((s) => s.status === 'error');
   const retryDiscovery = useDiscoveryStore((s) => s.run);
-  const { unitSystem, dashboard, wide } = usePreferencesStore((s) => s.prefs);
+  const unitSystem = usePreferencesStore((s) => s.prefs.unitSystem);
+  const dashboardStatus = useDashboardStore((s) => s.status);
+  const dashboard = useDashboardStore((s) => s.state);
+  const page = activePage(dashboard);
 
   const recording = useRecordingStore((s) => s.status);
   const recordingProblem = useRecordingStore((s) => s.problem);
@@ -36,7 +42,7 @@ export function CockpitScreen() {
   const [width, setWidth] = useState(0);
   const now = useNow(1000);
 
-  const tiles = useMemo(() => buildTiles(dashboard, wide, capabilities), [dashboard, wide, capabilities]);
+  const tiles = useMemo(() => buildTiles(page.tiles, capabilities), [page, capabilities]);
   const polled = tiles.filter((t) => t.availability === 'supported').length;
 
   // Cockpit sensors get priority, and are asked for only while this tab is open.
@@ -49,12 +55,22 @@ export function CockpitScreen() {
 
   const onLayout = (event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width);
 
-  if (tiles.length === 0) {
+  if (dashboardStatus === 'loading') {
     return (
       <Screen>
+        <LoadingState label="Loading your cockpit" />
+      </Screen>
+    );
+  }
+
+  if (tiles.length === 0 && !editing) {
+    const others = activeLayout(dashboard).pages.length > 1 || dashboard.layouts.length > 1;
+    return (
+      <Screen scroll>
+        <CockpitSwitcher state={dashboard} />
         <EmptyState
           icon="cockpit"
-          title="No sensors on your cockpit yet"
+          title={`No sensors on ${page.name} yet`}
           message={
             connected
               ? 'Open Live Data and tap + on the sensors you want here.'
@@ -63,6 +79,7 @@ export function CockpitScreen() {
           actionLabel={connected ? undefined : 'Connect adapter'}
           onAction={connected ? undefined : () => navigation.navigate('Connection')}
         />
+        <Button label={others ? 'Edit layouts and pages' : 'Edit cockpit'} variant="secondary" onPress={() => setEditing(true)} />
       </Screen>
     );
   }
@@ -103,8 +120,10 @@ export function CockpitScreen() {
         <Button label="Check supported sensors again" variant="secondary" onPress={() => void retryDiscovery()} />
       ) : null}
 
+      {editing ? null : <CockpitSwitcher state={dashboard} />}
+
       {editing ? (
-        <CockpitEditor tiles={tiles} />
+        <CockpitEditor tiles={tiles} state={dashboard} system={unitSystem} />
       ) : (
         <View testID="cockpit-grid" style={styles.grid} onLayout={onLayout}>
           {width > 0

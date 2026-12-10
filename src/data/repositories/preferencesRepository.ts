@@ -7,6 +7,8 @@ const schema = z.object({
   version: z.literal(1),
   unitSystem: z.enum(['metric', 'imperial']),
   favorites: z.array(z.string()),
+  // The cockpit before layouts existed (builds 7 to 14). Only read once, to move it into the first
+  // layout; the dashboard store owns the cockpit now.
   dashboard: z.array(z.string()),
   // Cockpit sensors shown double width. Added in build 7.
   wide: z.array(z.string()).default([]),

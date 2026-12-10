@@ -1,42 +1,54 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Chip, IconButton, Text } from '@/components';
-import { usePreferencesStore } from '@/state/preferences.store';
-import { useTheme } from '@/theme/ThemeProvider';
+import { Text } from '@/components';
+import { activeLayout, activePage, type DashboardState } from '@/core/dashboard/model';
+import { useDashboardStore } from '@/state/dashboard.store';
 import { spacing } from '@/theme/tokens';
+import type { UnitSystem } from '@/utils/units';
+import { CockpitSwitcher } from './CockpitSwitcher';
+import { LayoutManager } from './LayoutManager';
 import type { CockpitTile } from './layout';
+import { TileSettings } from './TileSettings';
 
-/** Arrange the cockpit as a list: every action is a button, so no dragging is needed. */
-export function CockpitEditor({ tiles }: { tiles: CockpitTile[] }) {
-  const { colors } = useTheme();
-  const moveDashboard = usePreferencesStore((s) => s.moveDashboard);
-  const toggleWide = usePreferencesStore((s) => s.toggleWide);
-  const toggleDashboard = usePreferencesStore((s) => s.toggleDashboard);
+/**
+ * Arrange the cockpit with buttons: every action is a labelled control, so nothing depends on
+ * dragging and everything works with a screen reader.
+ */
+export function CockpitEditor({ tiles, state, system }: { tiles: CockpitTile[]; state: DashboardState; system: UnitSystem }) {
+  const notice = useDashboardStore((s) => s.notice);
+  const saveFailed = useDashboardStore((s) => s.saveFailed);
+  const layout = activeLayout(state);
+  const page = activePage(state);
+  const otherPages = layout.pages.filter((p) => p.id !== page.id);
+  const hidden = page.tiles.length - tiles.length;
 
   return (
-    <View>
-      {tiles.map(({ sensor, wide }) => (
-        <View key={sensor.id} style={[styles.row, { borderBottomColor: colors.border }]}>
-          <Text numberOfLines={2}>{sensor.label}</Text>
-          <View style={styles.actions}>
-            <Chip label={wide ? 'Wide' : 'Normal'} selected={wide} onPress={() => toggleWide(sensor.id)} />
-            <View style={styles.spacer} />
-            <IconButton icon="up" label={`Move ${sensor.label} earlier`} onPress={() => moveDashboard(sensor.id, -1)} />
-            <IconButton icon="down" label={`Move ${sensor.label} later`} onPress={() => moveDashboard(sensor.id, 1)} />
-            <IconButton
-              icon="close"
-              label={`Remove ${sensor.label} from cockpit`}
-              onPress={() => toggleDashboard(sensor.id)}
-            />
-          </View>
-        </View>
-      ))}
+    <View style={styles.wrap}>
+      {notice ? (
+        <Text tone="warn" accessibilityLiveRegion="polite">
+          {notice}
+        </Text>
+      ) : null}
+      {saveFailed ? <Text tone="error">Could not save your layouts. Changes may be lost when the app closes.</Text> : null}
+
+      <CockpitSwitcher state={state} alwaysShow />
+      <LayoutManager state={state} />
+
+      <Text variant="label" tone="secondary">
+        Sensors on {page.name}
+      </Text>
+      {tiles.length === 0 ? (
+        <Text tone="secondary">No sensors on this page yet. Open Live Data and tap + to add some here.</Text>
+      ) : (
+        tiles.map((tile) => <TileSettings key={tile.sensor.id} tile={tile} otherPages={otherPages} system={system} />)
+      )}
+      {hidden > 0 ? (
+        <Text variant="caption" tone="secondary">
+          {hidden} saved {hidden === 1 ? 'sensor is' : 'sensors are'} not known to this version of Motryx and not shown.
+        </Text>
+      ) : null}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  row: { paddingVertical: spacing.sm, gap: spacing.xs, borderBottomWidth: StyleSheet.hairlineWidth },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  spacer: { flex: 1 },
-});
+const styles = StyleSheet.create({ wrap: { gap: spacing.md } });
