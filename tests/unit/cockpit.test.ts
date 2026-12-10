@@ -1,5 +1,6 @@
 import type { VehicleCapabilities } from '@/core/obd/discovery/capabilities';
 import { buildTiles, columnsFor, tileWidth, waitingText } from '@/features/cockpit/layout';
+import { newTile } from '@/core/dashboard/model';
 import { moveId } from '@/utils/lists';
 
 const capabilities: VehicleCapabilities = {
@@ -11,7 +12,7 @@ const capabilities: VehicleCapabilities = {
 
 describe('cockpit tiles', () => {
   it('keeps saved order and width, and skips unknown ids', () => {
-    const tiles = buildTiles(['temp.coolant', 'gone.sensor', 'engine.rpm'], ['engine.rpm'], capabilities);
+    const tiles = buildTiles([newTile('temp.coolant'), newTile('gone.sensor'), { ...newTile('engine.rpm'), size: 'wide' }], capabilities);
     expect(tiles.map((t) => [t.sensor.id, t.wide])).toEqual([
       ['temp.coolant', false],
       ['engine.rpm', true],
@@ -19,13 +20,13 @@ describe('cockpit tiles', () => {
   });
 
   it('marks what this car does and does not support', () => {
-    const [coolant, rpm] = buildTiles(['temp.coolant', 'engine.rpm'], [], capabilities);
+    const [coolant, rpm] = buildTiles([newTile('temp.coolant'), newTile('engine.rpm')], capabilities);
     expect(coolant?.availability).toBe('unsupported');
     expect(rpm?.availability).toBe('supported');
   });
 
   it('claims nothing before discovery', () => {
-    expect(buildTiles(['engine.rpm'], [], null)[0]?.availability).toBeNull();
+    expect(buildTiles([newTile('engine.rpm')], null)[0]?.availability).toBeNull();
   });
 
   it('says why there is no reading yet', () => {

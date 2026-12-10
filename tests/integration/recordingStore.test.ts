@@ -4,7 +4,7 @@ import { getSession, getSessionStats, listSessions } from '@/data/repositories/s
 import { SimulatedElm327Transport } from '@/dev/SimulatedElm327Transport';
 import { useConnectionStore } from '@/state/connection.store';
 import { useDiscoveryStore } from '@/state/discovery.store';
-import { usePreferencesStore } from '@/state/preferences.store';
+import { setCockpit } from '../helpers/dashboard';
 import { useRecordingStore } from '@/state/recording.store';
 import { wait } from '../helpers/connection';
 import { createMigratedDb } from '../helpers/sqlDb';
@@ -29,7 +29,7 @@ describe('recording from the simulator into SQLite', () => {
   it('saves only real readings of the cockpit sensors, and ends when the adapter disconnects', async () => {
     const db = await createMigratedDb();
     mockDb = db;
-    usePreferencesStore.setState((s) => ({ prefs: { ...s.prefs, dashboard: ['engine.rpm', 'temp.coolant'] } }));
+    setCockpit(['engine.rpm', 'temp.coolant']);
 
     const sim = new SimulatedElm327Transport({ liveValues: true, chunkSize: 6 });
     const manager = new ConnectionManager(sim, { backoffMs: [5, 5], timeouts: { reset: 40, at: 40, probe: 60, query: 40 } });

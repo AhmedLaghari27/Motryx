@@ -5,7 +5,9 @@ import { poller, telemetry } from '@/core/telemetry/instances';
 import { CockpitScreen } from '@/features/cockpit/CockpitScreen';
 import { useConnectionStore } from '@/state/connection.store';
 import { useDiscoveryStore } from '@/state/discovery.store';
-import { usePreferencesStore } from '@/state/preferences.store';
+import { useDashboardStore } from '@/state/dashboard.store';
+import { activePage } from '@/core/dashboard/model';
+import { setCockpit } from '../helpers/dashboard';
 
 jest.mock('@/data/kvStorage', () => ({
   kvStorage: { getItem: async () => null, setItem: async () => undefined, removeItem: async () => undefined },
@@ -47,8 +49,8 @@ const connected = () => {
   });
 };
 
-const choose = (dashboard: string[]) =>
-  usePreferencesStore.setState((s) => ({ prefs: { ...s.prefs, dashboard, wide: [] } }));
+const choose = (dashboard: string[]) => setCockpit(dashboard);
+const sensorIds = () => activePage(useDashboardStore.getState().state).tiles.map((t) => t.sensorId);
 
 const layoutGrid = async () => {
   const label = screen.queryByText('Edit');
@@ -69,7 +71,7 @@ describe('CockpitScreen', () => {
   it('invites a first sensor when empty', async () => {
     choose([]);
     await render(<CockpitScreen />);
-    expect(screen.getByText('No sensors on your cockpit yet')).toBeTruthy();
+    expect(screen.getByText('No sensors on Page 1 yet')).toBeTruthy();
   });
 
   it('shows no number while not connected', async () => {
@@ -100,10 +102,10 @@ describe('CockpitScreen', () => {
     choose(['engine.rpm', 'temp.coolant']);
     await render(<CockpitScreen />);
     await fireEvent.press(screen.getByText('Edit'));
-    const [first] = usePreferencesStore.getState().prefs.dashboard;
-    await fireEvent.press(screen.getAllByLabelText(/Move .* later/)[0]!);
-    expect(usePreferencesStore.getState().prefs.dashboard[1]).toBe(first);
-    await fireEvent.press(screen.getAllByLabelText(/Remove .* from cockpit/)[0]!);
-    expect(usePreferencesStore.getState().prefs.dashboard).toEqual([first]);
+    const [first] = sensorIds();
+    await fireEvent.press(screen.getAllByLabelText(/^Move (?!page).* later$/)[0]!);
+    expect(sensorIds()[1]).toBe(first);
+    await fireEvent.press(screen.getAllByLabelText(/Remove .* from this page/)[0]!);
+    expect(sensorIds()).toEqual([first]);
   });
 });

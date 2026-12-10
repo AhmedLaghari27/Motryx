@@ -1,26 +1,23 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { SectionList, StyleSheet, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
+import { useShallow } from 'zustand/react/shallow';
+import { activeLayout, activePage } from '@/core/dashboard/model';
 import { describeAdapterError } from '@/core/obd/adapter/errors';
 import type { VehicleCapabilities } from '@/core/obd/discovery/capabilities';
 import { poller } from '@/core/telemetry/instances';
 import { Badge, Chip, EmptyState, ErrorState, LoadingState, Screen, Text, TextField } from '@/components';
 import { MAX_RANGES, useDiscoveryStore } from '@/state/discovery.store';
 import { useConnectionStore } from '@/state/connection.store';
+import { selectActiveSensorIds, useDashboardStore } from '@/state/dashboard.store';
 import { usePreferencesStore } from '@/state/preferences.store';
 import { spacing } from '@/theme/tokens';
 import { useNow } from '@/utils/useNow';
-import { buildCatalog, filterCatalog, type CatalogItem, type CatalogSection } from './catalog';
+import { buildCatalog, filterCatalog, type CatalogItem } from './catalog';
 import { SensorRow } from './SensorRow';
-import { HondaCvtCard } from './HondaCvtCard';
 
 const VIEWABILITY = { itemVisiblePercentThreshold: 30 } as const;
 const OWNER = 'live-data';
-
-// SectionList also extracts keys for section headers/footers during viewability updates.
-function catalogKey(item: CatalogItem | CatalogSection): string {
-  return 'sensor' in item ? item.sensor.id : item.category;
-}
 
 /** The part of the list's viewability callback we use. */
 type ViewableChange = { viewableItems: { item?: unknown }[] };
@@ -68,9 +65,12 @@ export function LiveDataScreen() {
 function Catalogue({ capabilities }: { capabilities: VehicleCapabilities }) {
   const target = useConnectionStore((s) => s.target);
   const warnings = useDiscoveryStore((s) => s.warnings);
-  const { unitSystem, favorites, dashboard } = usePreferencesStore((s) => s.prefs);
+  const { unitSystem, favorites } = usePreferencesStore((s) => s.prefs);
+  const dashboard = useDashboardStore(useShallow(selectActiveSensorIds));
   const toggleFavorite = usePreferencesStore((s) => s.toggleFavorite);
-  const toggleDashboard = usePreferencesStore((s) => s.toggleDashboard);
+  const toggleDashboard = useDashboardStore((s) => s.toggleSensor);
+  const notice = useDashboardStore((s) => s.notice);
+  const cockpitTarget = useDashboardStore((s) => `${activeLayout(s.state).name} · ${activePage(s.state).name}`);
 
   const [query, setQuery] = useState('');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
@@ -114,6 +114,10 @@ function Catalogue({ capabilities }: { capabilities: VehicleCapabilities }) {
         <Text tone="secondary">
           {supportedCount} sensors reported · {unitSystem === 'metric' ? 'metric' : 'imperial'} units
         </Text>
+        <Text variant="caption" tone="secondary">
+          The + button adds to your cockpit: {cockpitTarget}
+        </Text>
+        {notice ? <Text tone="warn">{notice}</Text> : null}
         {warnings.map((w) => (
           <Text key={w} tone="warn">
             {w}
@@ -144,8 +148,7 @@ function Catalogue({ capabilities }: { capabilities: VehicleCapabilities }) {
 
       <SectionList
         sections={sections}
-        ListHeaderComponent={target?.simulated ? undefined : <HondaCvtCard />}
-        keyExtractor={catalogKey}
+        keyExtractor={(item) => item.sensor.id}
         stickySectionHeadersEnabled={false}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
