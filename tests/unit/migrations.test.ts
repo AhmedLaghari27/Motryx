@@ -9,9 +9,9 @@ function recordingDb(userVersion: number) {
     run: async () => ({ changes: 0 }),
     all: async <T>() => [] as T[],
     first: async <T>() => ({ user_version: userVersion }) as T,
-    transaction: async <T>(fn: () => Promise<T>) => {
+    transaction: async <T>(fn: (db: SqlDatabase) => Promise<T>) => {
       log.push('BEGIN');
-      const result = await fn();
+      const result = await fn(db);
       log.push('COMMIT');
       return result;
     },

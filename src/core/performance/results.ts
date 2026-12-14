@@ -19,7 +19,7 @@ export const RunResultSchema = z.object({
   worstAccuracyM: z.number().nonnegative().nullable(),
   minRateHz: z.number().nonnegative().nullable(),
   appVersion: z.string(),
-  method: z.literal('gps-v1-1kmh-no-rollout'),
+  method: z.enum(['gps-v1-1kmh-no-rollout', 'gps-v2-raw-1kmh-no-rollout']),
 });
 export type RunResult = z.infer<typeof RunResultSchema>;
 export const eligible = (r: RunResult) =>

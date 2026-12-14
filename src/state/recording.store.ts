@@ -17,6 +17,7 @@ import { selectActiveSensorIds, useDashboardStore } from './dashboard.store';
 import { useVehicleStore } from './vehicle.store';
 
 const OWNER = 'recording';
+let startGeneration = 0;
 
 const recorder = new SessionRecorder({
   telemetry,
@@ -45,6 +46,7 @@ export const useRecordingStore = create<RecordingStore>((set) => {
     problem: null,
 
     start: async () => {
+      const generation = ++startGeneration;
       const connection = useConnectionStore.getState();
       const capabilities = useDiscoveryStore.getState().capabilities;
       if (connection.state !== 'connected' || !capabilities) {
@@ -69,6 +71,7 @@ export const useRecordingStore = create<RecordingStore>((set) => {
       } catch {
         // Not fatal: recording can still start.
       }
+      if (generation !== startGeneration) return;
       const started = await recorder.start(
         {
           id: newId('ses'),
@@ -82,14 +85,17 @@ export const useRecordingStore = create<RecordingStore>((set) => {
       if (!started) set({ problem: recorder.getStatus().error ?? 'Recording did not start.' });
     },
 
-    stop: () => recorder.stop('stopped'),
+    stop: () => { startGeneration += 1; return recorder.stop('stopped'); },
   };
 });
 
 // A lost link ends the recording once reconnecting has given up or the person disconnected.
 // While reconnecting, readings go stale and are simply not recorded.
 useConnectionStore.subscribe((s) => {
-  if (s.state === 'idle' || s.state === 'disconnected' || s.state === 'error') void recorder.stop('disconnected');
+  if (s.state === 'idle' || s.state === 'disconnected' || s.state === 'error') {
+    startGeneration += 1;
+    void recorder.stop('disconnected');
+  }
 });
 
 /** Id of the session being recorded now, so lists can leave it alone. */
@@ -97,3 +103,10 @@ export const activeSessionId = (): string | null => {
   const { active, sessionId } = recorder.getStatus();
   return active ? sessionId : null;
 };
+
+// A recording owns the selected page's sensors. Do not keep polling an old page after an edit/switch.
+useDashboardStore.subscribe((state, previous) => {
+  if (selectActiveSensorIds(state).join('\0') === selectActiveSensorIds(previous).join('\0')) return;
+  startGeneration += 1;
+  void recorder.stop('stopped');
+});

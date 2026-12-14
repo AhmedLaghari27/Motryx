@@ -151,3 +151,25 @@ describe('PollingScheduler', () => {
     expect(scheduler.staleAfterFor('unknown.sensor')).toBeGreaterThanOrEqual(2000);
   });
 });
+
+it('discards replies arriving after stop and serializes an immediate restart', async () => {
+ const telemetry = new TelemetryStore();
+ let resolve!: (reply: CommandResult) => void;
+ const send = jest.fn(() => new Promise<CommandResult>(r => { resolve = r; }));
+ const client = { send };
+ const scheduler = new PollingScheduler({ telemetry, getClient: () => client });
+ scheduler.setSupported([0x0c]);
+ scheduler.setInterest('screen', [0x0c], 'foreground');
+ scheduler.start();
+ await Promise.resolve();
+ const stopped = scheduler.stop();
+ scheduler.start();
+ resolve(ok('410C1AF8'));
+ await stopped;
+ expect(telemetry.get('engine.rpm')).toBeUndefined();
+ await Promise.resolve();
+ const stopping = scheduler.stop();
+ resolve(ok('410C1AF8'));
+ await stopping;
+ expect(telemetry.get('engine.rpm')).toBeUndefined();
+});

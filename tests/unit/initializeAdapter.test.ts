@@ -50,3 +50,10 @@ describe('protocol helpers', () => {
     expect(parseProtocolNumber(undefined)).toBeNull();
   });
 });
+
+it('rejects a truncated or embedded support bitmap during initialization', async () => {
+ for (const line of ['4100', 'garbage4100FFFFFFFF']) {
+   const send = jest.fn(async (command: string) => ({ ok: true as const, lines: command === '0100' ? [line] : ['OK'] }));
+   expect(await initializeAdapter({ send } as unknown as Elm327Client, fast)).toEqual({ ok: false, error: 'MALFORMED' });
+ }
+});

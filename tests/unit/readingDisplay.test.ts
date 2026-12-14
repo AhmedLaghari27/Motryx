@@ -1,5 +1,5 @@
 import type { Reading } from '@/types/telemetry';
-import { describeReading, formatAge } from '@/utils/readingDisplay';
+import { describeReading, formatAge, readingMetadata } from '@/utils/readingDisplay';
 
 const NOW = 1_000_000;
 const base: Reading = { sensorId: 's', value: 90, unit: '°C', status: 'live', source: 'OBD-II Mode 01', timestamp: NOW };
@@ -31,7 +31,7 @@ describe('describeReading', () => {
       const v = describeReading({ ...base, value: 0, status }, NOW);
       expect(v.valueText).not.toBe('0');
       expect(v.emphasized).toBe(false);
-      expect(v.unitText).toBe('');
+      expect(v.unitText).toBe('°C');
     }
   });
 
@@ -54,4 +54,11 @@ describe('formatAge', () => {
     expect(formatAge(7_300_000)).toBe('2 h ago');
     expect(formatAge(-5)).toBe('just now');
   });
+});
+
+it('always exposes source and freshness metadata', () => {
+ for (const status of ['live', 'stale', 'unsupported', 'unknown', 'error'] as const) {
+   expect(readingMetadata({ ...base, status }, NOW + 3000)).toBe('OBD-II Mode 01 · 3 s ago');
+ }
+ expect(readingMetadata({ ...base, timestamp: null }, NOW)).toContain('Freshness unknown');
 });

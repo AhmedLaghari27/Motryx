@@ -91,3 +91,11 @@ describe('session repository (real SQL)', () => {
     expect((await getSession(db, 'a'))?.sampleCount).toBe(0);
   });
 });
+
+it('hides simulated sessions by default and includes them only when requested', async () => {
+ const db = await createMigratedDb();
+ await createSession(db, make('real', 1));
+ await createSession(db, make('sim', 2, { simulated: true }));
+ expect((await listSessions(db)).map(s => s.id)).toEqual(['real']);
+ expect((await listSessions(db, true)).map(s => s.id)).toEqual(['sim', 'real']);
+});

@@ -1,3 +1,4 @@
+import { useMounted } from '@/utils/useMounted';
 import React, { useRef, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -12,6 +13,7 @@ import { draftFromVehicle, validateVehicleDraft, type VehicleErrors } from '@/ut
 type Props = NativeStackScreenProps<RootStackParamList, 'VehicleForm'>;
 
 export function VehicleFormScreen({ navigation, route }: Props) {
+  const isMounted = useMounted();
   const vehicleId = route.params?.vehicleId;
   // Snapshot at open, so the form does not blink to "not found" while a delete is finishing.
   const [existing] = useState(() =>
@@ -59,6 +61,7 @@ export function VehicleFormScreen({ navigation, route }: Props) {
     setSaveError(null);
     setSaving(true);
     const outcome = existing ? await update(existing.id, result.value) : await add(result.value);
+    if (!isMounted()) return;
     setSaving(false);
     if (!outcome.ok) {
       setSaveError(outcome.message);
@@ -71,13 +74,14 @@ export function VehicleFormScreen({ navigation, route }: Props) {
   const confirmDelete = () => {
     if (!existing) return;
     warningHaptic();
-    Alert.alert('Delete this vehicle?', 'It will be removed from this phone. This cannot be undone.', [
+    Alert.alert('Delete this vehicle?', 'It will be removed from this phone, along with its fault code history and maintenance records. Recorded sessions are kept. This cannot be undone.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
         style: 'destructive',
         onPress: () => {
           void remove(existing.id).then((r) => {
+            if (!isMounted()) return;
             if (r.ok) navigation.goBack();
             else setSaveError('Could not delete the vehicle. Try again.');
           });

@@ -20,6 +20,7 @@ type PreferencesStore = {
   toggleFavorite: (sensorId: string) => void;
   setLastAdapter: (adapter: Preferences['lastAdapter']) => void;
   setPollSpeed: (speed: PollSpeed) => void;
+  setKeepCodeHistory: (keep: boolean) => void;
   /** Back to defaults, also on disk. Used when all data is erased. */
   reset: () => Promise<void>;
 };
@@ -46,6 +47,7 @@ export const usePreferencesStore = create<PreferencesStore>((set, get) => {
       poller.setIntervals(POLL_SPEEDS[pollSpeed]);
       update({ pollSpeed });
     },
+    setKeepCodeHistory: (keepCodeHistory) => update({ keepCodeHistory }),
     reset: async () => {
       poller.setIntervals(POLL_SPEEDS.normal);
       set({ prefs: DEFAULT_PREFERENCES });

@@ -4,6 +4,7 @@ import { getSession, getSessionStats, listSessions } from '@/data/repositories/s
 import { SimulatedElm327Transport } from '@/dev/SimulatedElm327Transport';
 import { useConnectionStore } from '@/state/connection.store';
 import { useDiscoveryStore } from '@/state/discovery.store';
+import { useDashboardStore } from '@/state/dashboard.store';
 import { setCockpit } from '../helpers/dashboard';
 import { useRecordingStore } from '@/state/recording.store';
 import { wait } from '../helpers/connection';
@@ -48,7 +49,7 @@ describe('recording from the simulator into SQLite', () => {
     await wait(700);
     await useRecordingStore.getState().stop();
 
-    const [session] = await listSessions(db);
+    const [session] = await listSessions(db, true);
     expect(session).toMatchObject({ simulated: true, adapterName: 'Simulated', endReason: 'stopped' });
     const stats = await getSessionStats(db, session!.id);
     expect(stats.map((s) => s.sensorId)).toEqual(['engine.rpm', 'temp.coolant']);
@@ -56,14 +57,27 @@ describe('recording from the simulator into SQLite', () => {
     expect(stats[1]).toMatchObject({ min: 90, max: 90 });
     expect(poller.getActive().size).toBe(0);
 
+    await useRecordingStore.getState().start();
+    useDashboardStore.getState().addPage();
+    await useRecordingStore.getState().stop();
+    expect(poller.getActive().size).toBe(0);
+    setCockpit(['engine.rpm', 'temp.coolant']);
+
     // Recording again, then pulling the plug ends it, keeping what was saved.
     await useRecordingStore.getState().start();
     await wait(500);
     await manager.disconnect();
     await until(() => !useRecordingStore.getState().status.active);
-    const sessions = await listSessions(db);
-    expect(sessions).toHaveLength(2);
+    const sessions = await listSessions(db, true);
+    expect(sessions).toHaveLength(3);
     expect(await getSession(db, sessions[0]!.id)).toMatchObject({ endReason: 'disconnected' });
     useConnectionStore.getState().detach();
   });
+});
+
+afterEach(async () => {
+ await useRecordingStore.getState().stop();
+ await useConnectionStore.getState().manager?.disconnect();
+ useConnectionStore.getState().detach();
+ await poller.stop();
 });

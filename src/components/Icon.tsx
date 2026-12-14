@@ -3,6 +3,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { useTheme } from '@/theme/ThemeProvider';
 
 export type IconName =
+  | 'drive'
   | 'cockpit'
   | 'live'
   | 'diagnostics'
@@ -22,7 +23,13 @@ export type IconName =
   | 'down'
   | 'close';
 
-type Props = { name: IconName; size?: number; color?: string; strokeWidth?: number; filled?: boolean };
+type Props = {
+  name: IconName;
+  size?: number;
+  color?: string;
+  strokeWidth?: number;
+  filled?: boolean;
+};
 
 /** Small stroke icon set drawn with SVG, so the app needs no icon font dependency. */
 export function Icon({ name, size = 24, color, strokeWidth = 1.8, filled = false }: Props) {
@@ -38,6 +45,15 @@ export function Icon({ name, size = 24, color, strokeWidth = 1.8, filled = false
 
   let shapes: React.ReactNode;
   switch (name) {
+    case 'drive':
+      shapes = (
+        <>
+          <Circle cx="12" cy="12" r="9" {...common} />
+          <Circle cx="12" cy="12" r="2" {...common} />
+          <Path d="M3 10h7m4 0h7M12 14v7" {...common} />
+        </>
+      );
+      break;
     case 'cockpit':
       shapes = (
         <>
@@ -53,7 +69,10 @@ export function Icon({ name, size = 24, color, strokeWidth = 1.8, filled = false
     case 'diagnostics':
       shapes = (
         <>
-          <Path d="M7 4h10a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z" {...common} />
+          <Path
+            d="M7 4h10a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"
+            {...common}
+          />
           <Path d="M9 12l2 2 4-4" {...common} />
         </>
       );
@@ -100,7 +119,10 @@ export function Icon({ name, size = 24, color, strokeWidth = 1.8, filled = false
     case 'location':
       shapes = (
         <>
-          <Path d="M12 21s-6.5-5.4-6.5-10.5a6.5 6.5 0 1 1 13 0C18.5 15.6 12 21 12 21z" {...common} />
+          <Path
+            d="M12 21s-6.5-5.4-6.5-10.5a6.5 6.5 0 1 1 13 0C18.5 15.6 12 21 12 21z"
+            {...common}
+          />
           <Circle cx="12" cy="10.5" r="2.3" {...common} />
         </>
       );

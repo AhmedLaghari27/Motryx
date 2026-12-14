@@ -12,7 +12,7 @@ export type SpeedView = {
 
 /** The GPS speed in the same five honest states every other sensor uses. */
 export function speedView(snapshot: GpsSnapshot): SpeedView {
-  const base = { sensorId: GPS_SPEED_ID, unit: 'km/h', timestamp: snapshot.fixAt };
+  const base = { sensorId: GPS_SPEED_ID, unit: 'km/h', timestamp: snapshot.sampleAt ?? snapshot.fixAt };
   const source = snapshot.speedSource === 'derived' ? 'GPS · from position' : 'GPS';
 
   if (snapshot.freshness === 'none') {

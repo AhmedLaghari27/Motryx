@@ -3,7 +3,7 @@ import type { FixFreshness, GpsQuality } from './types';
 
 export type QualityInput = {
   freshness: FixFreshness;
-  /** Mean horizontal accuracy of recent accepted fixes, or null when unknown */
+  /** Horizontal accuracy of the latest accepted fix, or null when unknown */
   accuracyM: number | null;
   approximate: boolean;
 };

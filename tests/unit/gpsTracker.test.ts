@@ -49,17 +49,17 @@ describe('speed source', () => {
     expect(t.snapshot(T0).speedKmh).toBeNull();
   });
 
-  it('treats small position wander as standing still', () => {
+  it('reports derived displacement without inventing a stationary value', () => {
     const t = new GpsTracker();
     t.push(fix(0, 0, { accuracyM: 8 }), T0);
     t.push(fix(1, 2, { accuracyM: 8 }), T0 + 1000); // 2 m is less than half of 8 m
-    expect(t.snapshot(T0 + 1000).speedKmh).toBe(0);
+    expect(t.snapshot(T0 + 1000).speedKmh).toBeCloseTo(7.2, 1);
   });
 
-  it('treats tiny or negative Doppler speed as standing still / unknown', () => {
+  it('preserves tiny Doppler speed and leaves negative speed unknown', () => {
     const t = new GpsTracker();
     t.push(fix(0, 0, { speedMps: 0.1 }), T0);
-    expect(t.snapshot(T0).speedKmh).toBe(0);
+    expect(t.snapshot(T0).speedKmh).toBeCloseTo(0.36, 5);
     const u = new GpsTracker();
     u.push(fix(0, 0, { speedMps: -1 }), T0);
     expect(u.snapshot(T0).speedKmh).toBeNull();
@@ -134,7 +134,7 @@ describe('trip numbers', () => {
     t.push(fix(0, 0, { speedMps: 10 }), T0);
     t.reset();
     const s = t.snapshot(T0);
-    expect([s.maxSpeedKmh, s.distanceM, s.samples]).toEqual([0, 0, 0]);
+    expect([s.maxSpeedKmh, s.distanceM, s.samples]).toEqual([null, 0, 0]);
     expect(s.speedKmh).toBeCloseTo(36, 5);
     t.clear();
     expect(t.snapshot(T0).speedKmh).toBeNull();
@@ -146,7 +146,7 @@ describe('trip numbers', () => {
     for (let i = 0; i < 5; i += 1) t.push(fix(i * 0.5, i * 5, { speedMps: 10, accuracyM: 3 + i }), T0 + i * 500);
     const s = t.snapshot(T0 + 2000);
     expect(s.rateHz).toBeCloseTo(2, 5);
-    expect(s.accuracyM).toBeCloseTo(5, 5);
+    expect(s.accuracyM).toBe(7);
   });
 });
 
@@ -198,3 +198,18 @@ describe('replay of a constant-acceleration run', () => {
     expect(s.distanceM).toBeCloseTo(150, 0);
   });
 });
+
+ it('ages delayed fixes by sensor time and never carries forward unknown accuracy', () => {
+   const t = new GpsTracker();
+   t.push(fix(0, 0, { speedMps: 1 }), T0 + 5000);
+   expect(t.snapshot(T0 + 5000).freshness).toBe('stale');
+   t.push(fix(6, 6, { speedMps: 1, accuracyM: null }), T0 + 6000);
+   expect(t.snapshot(T0 + 6000).accuracyM).toBeNull();
+ });
+ it('has no top speed before any speed is measured and rejects invalid coordinates', () => {
+   const t = new GpsTracker();
+   t.push(fix(0, 0), T0);
+   expect(t.snapshot(T0).maxSpeedKmh).toBeNull();
+   expect(t.push(fix(1, 0, { lat: NaN }), T0 + 1000).accepted).toBe(false);
+   expect(t.push(fix(1, 0, { speedMps: 200 }), T0 + 1000).accepted).toBe(false);
+ });

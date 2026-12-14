@@ -1,3 +1,4 @@
+import { useMounted } from '@/utils/useMounted';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { Button, Card, Text } from '@/components';
@@ -26,6 +27,7 @@ const COPY: Record<Kind, { open: string; warning: string; hold: string; done: st
 
 /** Deleting is permanent, so each action takes two steps: open it, then press and hold. */
 export function DataSection() {
+  const isMounted = useMounted();
   const { colors } = useTheme();
   const [open, setOpen] = useState<Kind | null>(null);
   const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
@@ -33,6 +35,7 @@ export function DataSection() {
   const run = async (kind: Kind) => {
     setOpen(null);
     const ok = await (kind === 'sessions' ? eraseSessions() : eraseEverything());
+    if (!isMounted()) return;
     setMessage({ ok, text: ok ? COPY[kind].done : 'Could not delete the data. Try again.' });
   };
 

@@ -59,6 +59,45 @@ export const MIGRATIONS: readonly Migration[] = [
       'CREATE INDEX performance_runs_date ON performance_runs (created_at DESC)',
     ],
   },
+  {
+    version: 4,
+    name: 'vehicle health: fault code history and maintenance records',
+    statements: [
+      // One row per time the codes were read. The ok flags say which lists the car actually answered,
+      // so a missing code is only called "gone" when that list was answered.
+      `CREATE TABLE diagnostic_reads (
+         id            TEXT PRIMARY KEY NOT NULL,
+         vehicle_id    TEXT NOT NULL,
+         vehicle_name  TEXT,
+         read_at       INTEGER NOT NULL,
+         simulated     INTEGER NOT NULL DEFAULT 0,
+         stored_ok     INTEGER NOT NULL DEFAULT 0,
+         pending_ok    INTEGER NOT NULL DEFAULT 0,
+         permanent_ok  INTEGER NOT NULL DEFAULT 0
+       )`,
+      'CREATE INDEX diagnostic_reads_vehicle ON diagnostic_reads (vehicle_id, read_at DESC)',
+      `CREATE TABLE dtc_findings (
+         read_id TEXT NOT NULL REFERENCES diagnostic_reads(id) ON DELETE CASCADE,
+         code    TEXT NOT NULL,
+         list    TEXT NOT NULL
+       )`,
+      'CREATE INDEX dtc_findings_read ON dtc_findings (read_id)',
+      // Written by the person, never inferred. Dates are plain YYYY-MM-DD so time zones cannot move them.
+      `CREATE TABLE maintenance_records (
+         id            TEXT PRIMARY KEY NOT NULL,
+         vehicle_id    TEXT NOT NULL,
+         kind          TEXT NOT NULL,
+         title         TEXT NOT NULL,
+         done_on       TEXT NOT NULL,
+         odometer_km   REAL,
+         notes         TEXT NOT NULL DEFAULT '',
+         next_due_on   TEXT,
+         next_due_km   REAL,
+         created_at    INTEGER NOT NULL
+       )`,
+      'CREATE INDEX maintenance_by_vehicle ON maintenance_records (vehicle_id, done_on DESC)',
+    ],
+  },
 ];
 
 export function assertValidMigrations(migrations: readonly Migration[]): void {
@@ -90,7 +129,7 @@ export async function runMigrations(
   }
 
   for (const migration of migrations.filter((m) => m.version > current)) {
-    await db.transaction(async () => {
+    await db.transaction(async (db) => {
       for (const statement of migration.statements) await db.exec(statement);
       await db.exec(`PRAGMA user_version = ${migration.version}`);
     });

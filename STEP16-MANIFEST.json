@@ -1,0 +1,192 @@
+[
+  {
+    "path": "src/core/health/csv.ts",
+    "original_sha256": null,
+    "replacement_sha256": "2e9900ec133864f449dc4ba947d3f02e01f1e507d744ff70f9d53c6821223b5b"
+  },
+  {
+    "path": "src/core/health/dtcHistory.ts",
+    "original_sha256": null,
+    "replacement_sha256": "ed32797d93837f06d65437e141391c44c89745248cc181465a232a82c2426874"
+  },
+  {
+    "path": "src/core/health/maintenance.ts",
+    "original_sha256": null,
+    "replacement_sha256": "4f1bc543c4af04ef2e61cb34d06b79ce4aba06c15878dc68f4264a40ac9de291"
+  },
+  {
+    "path": "src/core/health/report.ts",
+    "original_sha256": null,
+    "replacement_sha256": "a24f40337ad3b1a6a0542fac95a48c6477913c2e1f6f1003c5b5a4e7497bf85d"
+  },
+  {
+    "path": "src/core/health/trends.ts",
+    "original_sha256": null,
+    "replacement_sha256": "34c12d3d811666de412d8e1241c53a4e5e4e692dfa4f6f399d83bb3e288fe9b9"
+  },
+  {
+    "path": "src/core/health/types.ts",
+    "original_sha256": null,
+    "replacement_sha256": "618e23acd7a94e7e05c129f4b77e47c9f2503837ccf85e3140a416c2a8e8f09f"
+  },
+  {
+    "path": "src/data/repositories/healthRepository.ts",
+    "original_sha256": null,
+    "replacement_sha256": "d8a81370bb52c714eabca40c4153769e49305bfbed380da8706eb695dc6987cd"
+  },
+  {
+    "path": "src/features/health/HealthScreen.tsx",
+    "original_sha256": null,
+    "replacement_sha256": "a5773728bdbb4121f37abf71ddae61c6def67da81504371b8714eaa0df2965c4"
+  },
+  {
+    "path": "src/features/health/MaintenanceFormScreen.tsx",
+    "original_sha256": null,
+    "replacement_sha256": "b19d01670250871508ddd0643081b33d3774afb663c50d19f45b261a679d5b8a"
+  },
+  {
+    "path": "src/features/health/MaintenanceScreen.tsx",
+    "original_sha256": null,
+    "replacement_sha256": "3a418b6c762bd6f3c5dc1d99e5303fe217475f4c3078442dc7cf56e010fa213b"
+  },
+  {
+    "path": "src/features/health/TrendChart.tsx",
+    "original_sha256": null,
+    "replacement_sha256": "8646e58c5aa3da449a1056a1216dab8be21366a8e3f803e14ee3cbebabfa8df6"
+  },
+  {
+    "path": "src/features/health/TrendsScreen.tsx",
+    "original_sha256": null,
+    "replacement_sha256": "d3483c446528a9ab3dbb28a3c49a14097896b4ba161a7b53f1f0b85892be097c"
+  },
+  {
+    "path": "src/features/health/format.ts",
+    "original_sha256": null,
+    "replacement_sha256": "84b4d9b88bb0674a95b3b8c37ea1e8f6ef6a7d78bac47091ea9d0d430e6c2ece"
+  },
+  {
+    "path": "src/features/health/useHealthView.ts",
+    "original_sha256": null,
+    "replacement_sha256": "5d6dd687a74820eded57a73e216b7434b3c25ff01fa82ffe72efded99ab559e1"
+  },
+  {
+    "path": "src/state/health.store.ts",
+    "original_sha256": null,
+    "replacement_sha256": "1831d6124414bcee72d8256bc5ef0835e6b2d037fdf34cdb4f64aeba2a41a57b"
+  },
+  {
+    "path": "tests/integration/healthRepository.test.ts",
+    "original_sha256": null,
+    "replacement_sha256": "1451909ddcd84dbcec28913780ed10ef0e7c5afc6581bfaeea441d5cbabdd562"
+  },
+  {
+    "path": "tests/integration/healthScreens.test.tsx",
+    "original_sha256": null,
+    "replacement_sha256": "1279526c14f5f41c92a92820d3fb00b5dcdd9e97d6b8f2c723f325def8f2b07c"
+  },
+  {
+    "path": "tests/integration/healthStore.test.ts",
+    "original_sha256": null,
+    "replacement_sha256": "ee628a52e5fde301e554ccde800027f942395baa4f6fe6706c73d493f45498e0"
+  },
+  {
+    "path": "tests/unit/healthCore.test.ts",
+    "original_sha256": null,
+    "replacement_sha256": "c1298ccaf59a226da42c4da36bc5dd87b0ee1f13a79c72961d3f7f1978377e46"
+  },
+  {
+    "path": "src/app/navigation.tsx",
+    "original_sha256": "f91302f9a2a6fb51ec5559373a445ce226cce7ffafc9027160906690ec699022",
+    "replacement_sha256": "ba0b1b845c9eea7ba58ac5c2735fdd6758beebe637513c6ea77e543638b08021"
+  },
+  {
+    "path": "src/app/routes.ts",
+    "original_sha256": "7045e16724d3e7329a19c506bf3482061525e6a186411134c24226b0778ff6ac",
+    "replacement_sha256": "52f1110dcb9dc7196ea690c010e765c3576f5e83660694eaed449798c5a4576b"
+  },
+  {
+    "path": "src/data/database/migrations.ts",
+    "original_sha256": "1732e39e4d0a7b2ff59725fc2a73947d99a233769ff49fee0109f548517d3b7a",
+    "replacement_sha256": "5d97142ac7c43b0b2376b2c491910ec65b58444e8c61e2184c84c1bdab0028e1"
+  },
+  {
+    "path": "src/data/repositories/dataRepository.ts",
+    "original_sha256": "24add2e57d1b39ef86c6f613cd0d7181cbbddaf909216eff64ad3aec3c7f6f8f",
+    "replacement_sha256": "286f2d782ce9d38838f02707c9e41ab7f07776cb6642d234234484ad9f8b60b2"
+  },
+  {
+    "path": "src/data/repositories/preferencesRepository.ts",
+    "original_sha256": "f4fef5f8879f1f82a979ce4fa2f34c0765ea6efa163ed74cce33f823c0ec1e1d",
+    "replacement_sha256": "406edfa8a678680bb3cf88f3cb0a3f8635b90d023d1b681baf8f594f041a3178"
+  },
+  {
+    "path": "src/data/repositories/vehicleRepository.ts",
+    "original_sha256": "6b33536711673856efac7a6ac5205ea256781d6ddced425bc387ad2cf3be237b",
+    "replacement_sha256": "71caaf0d293963e7963cc49ae5c68fe5cbb6a4ce01625a89b65abd3001208e0a"
+  },
+  {
+    "path": "src/features/diagnostics/DiagnosticsScreen.tsx",
+    "original_sha256": "c1e90d4a3dfcd26821e9bb322260a8c733f1b76c44e8f629c1e54f874abe138f",
+    "replacement_sha256": "73f9740f22e6dcf725f080727ccf192d3c409930767f99bf8f1b6090fa95fcec"
+  },
+  {
+    "path": "src/features/garage/GarageScreen.tsx",
+    "original_sha256": "0576000dea37363a1fe56d2c018f417fd03f3dd16b722b75234ddea3a426f95d",
+    "replacement_sha256": "9f4326a8ee2bdb74534666a29f2c5ecb86f4243d5718283cfbf15fb9e8653f81"
+  },
+  {
+    "path": "src/features/garage/VehicleCard.tsx",
+    "original_sha256": "5543e3a7089634fedc3b2eaf1c3d1e0061610f3fcc9e316379614cb6b4036bcd",
+    "replacement_sha256": "dd83802ec615cbd438e165a8f8d1dc94f2c126ddcdf20726e1c3b351ffd073ee"
+  },
+  {
+    "path": "src/features/garage/VehicleFormScreen.tsx",
+    "original_sha256": "129c17d0e5097c48a2c4bbc991bc1a48457cf591258399dad42ebc3139981b56",
+    "replacement_sha256": "76dce8771bf7228d2c8dceb71b1955bf6f63408214d8aca00c649728e9bae3f6"
+  },
+  {
+    "path": "src/features/settings/SettingsScreen.tsx",
+    "original_sha256": "f32a489e8ba66f2b8276e8480b88017f3a37ece0934d92e4a41bc24d736f28e9",
+    "replacement_sha256": "76eef6153879097020fc6ed4f59ea33155278e161a88248735e4d32c343e7426"
+  },
+  {
+    "path": "src/features/settings/privacyContent.ts",
+    "original_sha256": "d9f233468a812ad9ee6c842c8d9d225bf88632883c9a116db2f94f6a9a8e7bb9",
+    "replacement_sha256": "59013b382b7eb6bc08dc13146b693b0c3b96c9d93f47ff112cc7531b7c842f05"
+  },
+  {
+    "path": "src/state/diagnostics.store.ts",
+    "original_sha256": "63f8807817ef7e1c581e851bd74caa078fe6bc89a41f0dae123843905cb851ca",
+    "replacement_sha256": "9a5f7459117e23c1cb42c835c6cdd6bf5ec38dfeb3aee9beeb9c8ccfe81336bd"
+  },
+  {
+    "path": "src/state/erase.ts",
+    "original_sha256": "221ad1a05fd514c0b6f9a5c548102c13d77d274cfc6fcdcf72138f8176003e90",
+    "replacement_sha256": "af35802fe033dba30a81bbc7875205bafe5b3e98a896d1fa33d7b7623fae15d8"
+  },
+  {
+    "path": "src/state/preferences.store.ts",
+    "original_sha256": "5433a41d748b3f2c2d6119cb6ae8543e251255abdb1b52532a80adbc22cadd7e",
+    "replacement_sha256": "bd3d38c9fbde3f268877a0d4d7e5b54a07e91bf484fec1e7576b24e349c81ba1"
+  },
+  {
+    "path": "tests/integration/diagnosticsScreen.test.tsx",
+    "original_sha256": "e4b61919a9609a70338147bfd78639a299c4863cb63394686c4b19a81e42c2f9",
+    "replacement_sha256": "bb90754e0e5bfb06d94b5e2d3416054fae3723eaf328045da0aa668119ec6901"
+  },
+  {
+    "path": "tests/integration/runRepository.test.ts",
+    "original_sha256": "73863e25c7d59a47f6421916c3b0f4c041da3a8f01b57cc5874fd7611e962137",
+    "replacement_sha256": "a104b2efcc1e85c9c701f5ec468c77bc658a53fee2d0d0d9cebf772cfacdaecb"
+  },
+  {
+    "path": "tests/integration/vehicleRepository.test.ts",
+    "original_sha256": "f7b3c7cb75625c80b2103fd4d26cd2d115e8ba5f93777d17c4173ead78229fb0",
+    "replacement_sha256": "2642dd867a71e9f1353e62d6f4ffe24f44e258b5cc55d0e3017a4910a082deae"
+  },
+  {
+    "path": "tests/unit/preferences.test.ts",
+    "original_sha256": "7ef84733acf9f68455d8dc71133df49f5d56b556830f3eed43cc97a1a946c93d",
+    "replacement_sha256": "c67fff7483d23bfc176756d4acc7d44802265ce8fbea4730d2a981150c7fdd7c"
+  }
+]

@@ -26,8 +26,8 @@ export async function loadDashboards(
   legacy: LegacyCockpit,
   newId: IdMaker,
 ): Promise<DashboardState> {
+  const raw = await storage.getItem(KEY); // I/O failures must not overwrite a saved layout with defaults
   try {
-    const raw = await storage.getItem(KEY);
     if (raw) {
       const parsed = schema.safeParse(JSON.parse(raw));
       if (parsed.success) return repair(parsed.data, newId);

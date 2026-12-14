@@ -13,7 +13,7 @@ export function ReadingStatusPill({ status, label }: Props) {
   const { colors } = useTheme();
   const color = statusColor(colors, status);
   return (
-    <View style={[styles.pill, { backgroundColor: `${color}22` }]}>
+    <View style={[styles.pill, { backgroundColor: colors.surfaceRaised, borderColor: color }]}>
       <View style={[styles.dot, { backgroundColor: color }]} />
       <Text variant="caption" style={{ color }}>
         {label}
@@ -30,6 +30,7 @@ const styles = StyleSheet.create({
     gap: spacing.xs + 2,
     paddingHorizontal: spacing.sm,
     paddingVertical: 3,
+    borderWidth: 1,
     borderRadius: radius.chip,
   },
   dot: { width: 6, height: 6, borderRadius: 3 },

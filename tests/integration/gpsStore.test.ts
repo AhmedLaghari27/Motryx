@@ -139,7 +139,7 @@ describe('GPS store', () => {
     source.onSample?.(sample(0, 20));
     expect(store.getState().snapshot.maxSpeedKmh).toBeCloseTo(72, 5);
     store.getState().resetTrip();
-    expect(store.getState().snapshot.maxSpeedKmh).toBe(0);
+    expect(store.getState().snapshot.maxSpeedKmh).toBeNull();
     expect(store.getState().snapshot.speedKmh).toBeCloseTo(72, 5);
     store.getState().stop();
   });
@@ -171,4 +171,20 @@ describe('GPS store', () => {
     store.getState().stop('perf');
     expect(store.getState().status).toBe('idle');
   });
+});
+
+it('does not revive tracking when start resolves after its error callback', async () => {
+ const { source, store } = setup();
+ let open!: () => void;
+ source.gate = new Promise<void>(resolve => { open = resolve; });
+ const starting = store.getState().start();
+ const lateSample = source.onSample;
+ source.onError?.(new LocationError('UNAVAILABLE', 'failed'));
+ open();
+ await starting;
+ lateSample?.(sample(0));
+ expect(store.getState().status).toBe('error');
+ expect(store.getState().snapshot.speedKmh).toBeNull();
+ expect(jest.getTimerCount()).toBe(0);
+ store.getState().stop();
 });

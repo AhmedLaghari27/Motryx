@@ -93,6 +93,10 @@ export function createPerformanceStore({ gps, now, tickMs = 100, onTransition }:
       }
       if (state.status === 'idle' && prev.status !== 'idle') send({ type: 'GPS_LOST' });
       if (state.status === 'running' && state.snapshot !== prev.snapshot) {
+        if (get().run.phase === 'measuring' && state.snapshot.sampleAt != null && now() - state.snapshot.sampleAt > 2000) {
+          send({ type: 'GPS_LOST' });
+          return;
+        }
         send({ type: 'GPS', gps: toInput(state.snapshot) });
         const s = state.snapshot;
         if (

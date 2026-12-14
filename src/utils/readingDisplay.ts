@@ -35,7 +35,7 @@ export function describeReading(reading: Reading, now: number, decimals = 0): Re
     case 'live': {
       const text = valueToText(reading.value, decimals);
       if (text === null) {
-        return { valueText: '!', unitText: '', statusLabel: 'Error', detail: 'Invalid reading', emphasized: false };
+        return { valueText: '!', unitText: reading.unit, statusLabel: 'Error', detail: 'Invalid reading', emphasized: false };
       }
       return { valueText: text, unitText: reading.unit, statusLabel: 'Live', detail: null, emphasized: true };
     }
@@ -45,20 +45,20 @@ export function describeReading(reading: Reading, now: number, decimals = 0): Re
         reading.timestamp === null ? 'Stale' : `Stale · ${formatAge(now - reading.timestamp)}`;
       return {
         valueText: text ?? '—',
-        unitText: text === null ? '' : reading.unit,
+        unitText: reading.unit,
         statusLabel: 'Stale',
         detail,
         emphasized: false,
       };
     }
     case 'unsupported':
-      return { valueText: '—', unitText: '', statusLabel: 'Unsupported', detail: 'Unsupported by this vehicle', emphasized: false };
+      return { valueText: '—', unitText: reading.unit, statusLabel: 'Unsupported', detail: 'Unsupported by this vehicle', emphasized: false };
     case 'unknown':
-      return { valueText: '…', unitText: '', statusLabel: 'Checking', detail: 'Checking support', emphasized: false };
+      return { valueText: '…', unitText: reading.unit, statusLabel: 'Unknown', detail: 'Checking support', emphasized: false };
     case 'error':
       return {
         valueText: '!',
-        unitText: '',
+        unitText: reading.unit,
         statusLabel: 'Error',
         detail: reading.error?.message ?? 'No response',
         emphasized: false,
@@ -71,4 +71,10 @@ export function toDisplayReading(reading: Reading, system: UnitSystem): Reading 
   if (typeof reading.value !== 'number' || (reading.status !== 'live' && reading.status !== 'stale')) return reading;
   const converted = convertForDisplay(reading.unit, reading.value, system);
   return { ...reading, value: converted.value, unit: converted.unit };
+}
+
+/** Metadata remains visible in every reading state, including missing values. */
+export function readingMetadata(reading: Reading, now: number): string {
+  const freshness = reading.timestamp === null ? 'Freshness unknown' : formatAge(now - reading.timestamp);
+  return `${reading.source} · ${freshness}`;
 }

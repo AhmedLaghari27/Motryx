@@ -12,7 +12,7 @@ type Props = {
   filled?: boolean;
 };
 
-/** A 44 dp icon-only button. */
+/** A 48 dp icon-only button. */
 export function IconButton({ icon, label, onPress, selected = false, filled = false }: Props) {
   const { colors } = useTheme();
   return (
@@ -21,13 +21,21 @@ export function IconButton({ icon, label, onPress, selected = false, filled = fa
       accessibilityLabel={label}
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={({ pressed }) => [styles.button, { opacity: pressed ? 0.55 : 1 }]}
+      style={({ pressed }) => [
+        styles.button,
+        { backgroundColor: pressed ? colors.surfacePressed : 'transparent' },
+      ]}
     >
-      <Icon name={icon} size={22} color={selected ? colors.accent : colors.textSecondary} filled={filled} />
+      <Icon
+        name={icon}
+        size={22}
+        color={selected ? colors.accent : colors.textSecondary}
+        filled={filled}
+      />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  button: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  button: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
 });

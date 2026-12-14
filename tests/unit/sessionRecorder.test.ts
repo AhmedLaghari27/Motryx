@@ -65,6 +65,8 @@ describe('SessionRecorder', () => {
     telemetry.set(rpm(800, 900));
     telemetry.set(rpm(1000, 1100, 'stale'));
     telemetry.set(rpm(null, 1200, 'error'));
+    telemetry.set(rpm(NaN, 1201));
+    telemetry.set(rpm(Infinity, 1202));
     telemetry.set(rpm(1500, 1300));
     telemetry.set(rpm(1500, 1300)); // same reading announced again
     telemetry.set(rpm(1500, 1300, 'stale')); // it went stale, not a new value
@@ -113,4 +115,23 @@ describe('formatDuration', () => {
   it('shows minutes and seconds, and hours when needed', () => {
     expect([0, 999, 65_000, 3_725_000, -5].map(formatDuration)).toEqual(['0:00', '0:00', '1:05', '1:02:05', '0:00']);
   });
+});
+
+it('waits for creation when stopped during start and never installs listeners afterwards', async () => {
+ let created!: () => void;
+ const gate = new Promise<void>(resolve => { created = resolve; });
+ const telemetry = new TelemetryStore();
+ const subscribe = jest.spyOn(telemetry, 'subscribe');
+ const finish = jest.fn(async () => undefined);
+ const setInterest = jest.fn();
+ const recorder = new SessionRecorder({ telemetry, setInterest, clearInterest: jest.fn(), sink: { create: () => gate, append: jest.fn(), finish } });
+ const starting = recorder.start(META, ['engine.rpm']);
+ const stopping = recorder.stop();
+ expect(finish).not.toHaveBeenCalled();
+ created();
+ expect(await starting).toBe(false);
+ await stopping;
+ expect(finish).toHaveBeenCalledTimes(1);
+ expect(subscribe).not.toHaveBeenCalled();
+ expect(setInterest).not.toHaveBeenCalled();
 });

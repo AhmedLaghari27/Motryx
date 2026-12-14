@@ -11,7 +11,10 @@ export function Card({ children, raised = false, style }: Props) {
     <View
       style={[
         styles.card,
-        { backgroundColor: raised ? colors.surfaceRaised : colors.surface, borderColor: colors.border },
+        {
+          backgroundColor: raised ? colors.surfaceRaised : colors.surface,
+          borderColor: colors.border,
+        },
         style,
       ]}
     >
@@ -21,5 +24,5 @@ export function Card({ children, raised = false, style }: Props) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.tile, borderWidth: 1, padding: spacing.lg, gap: spacing.md },
+  card: { borderRadius: radius.tile, borderWidth: 1, padding: spacing.lg, gap: spacing.lg },
 });

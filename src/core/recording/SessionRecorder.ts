@@ -40,6 +40,7 @@ export class SessionRecorder {
   private unsubscribers: (() => void)[] = [];
   private timer: ReturnType<typeof setTimeout> | null = null;
   private writing: Promise<void> = Promise.resolve();
+  private starting: Promise<void> | null = null;
   private stopping: Promise<void> | null = null;
   private readonly listeners = new Set<() => void>();
 
@@ -71,12 +72,15 @@ export class SessionRecorder {
     this.buffer = [];
     this.lastSeen = new Map();
     try {
-      await this.deps.sink.create({ ...meta, startedAt });
+      this.starting = this.deps.sink.create({ ...meta, startedAt });
+      await this.starting;
     } catch {
       this.status = { active: false, sessionId: null, startedAt: null, samples: 0, error: 'Could not start recording.' };
       this.emit();
       return false;
     }
+
+    if (!this.status.active) return false; // stopped while the session row was being created
 
     for (const sensor of sensors) {
       this.unsubscribers.push(this.deps.telemetry.subscribe(sensor.id, () => this.onReading(sensor.id, startedAt)));
@@ -103,6 +107,7 @@ export class SessionRecorder {
     this.unsubscribers.forEach((off) => off());
     this.unsubscribers = [];
     this.deps.clearInterest();
+    await this.starting?.catch(() => undefined);
     await this.flush();
     try {
       await this.deps.sink.finish(sessionId, this.deps.now(), this.status.error ? 'error' : reason);
@@ -115,7 +120,7 @@ export class SessionRecorder {
   private onReading(sensorId: string, startedAt: number): void {
     if (!this.status.active) return;
     const reading = this.deps.telemetry.get(sensorId);
-    if (!reading || reading.status !== 'live' || typeof reading.value !== 'number' || reading.timestamp === null) return;
+    if (!reading || reading.status !== 'live' || typeof reading.value !== 'number' || !Number.isFinite(reading.value) || reading.timestamp === null) return;
     if (reading.timestamp < startedAt || this.lastSeen.get(sensorId) === reading.timestamp) return;
     this.lastSeen.set(sensorId, reading.timestamp);
     this.buffer.push({ sensorId, t: reading.timestamp - startedAt, value: reading.value });

@@ -1,9 +1,10 @@
 import * as SQLite from 'expo-sqlite';
 import { runMigrations } from './migrations';
+import { serializeDatabase } from './serialize';
 import type { SqlDatabase } from './types';
 
 function wrap(db: SQLite.SQLiteDatabase): SqlDatabase {
-  return {
+  const connection: SqlDatabase = {
     exec: (sql) => db.execAsync(sql),
     run: async (sql, params = []) => {
       const result = await db.runAsync(sql, params);
@@ -11,15 +12,16 @@ function wrap(db: SQLite.SQLiteDatabase): SqlDatabase {
     },
     all: <T>(sql: string, params: (string | number | null)[] = []) => db.getAllAsync<T>(sql, params),
     first: <T>(sql: string, params: (string | number | null)[] = []) => db.getFirstAsync<T>(sql, params),
-    // Single user, single connection, and the app serializes its own writes, so a plain transaction is enough.
-    transaction: async <T>(fn: () => Promise<T>) => {
+    // The outer queue serializes all operations; scoped calls use this same FK-enabled connection.
+    transaction: async <T>(fn: (db: SqlDatabase) => Promise<T>) => {
       let result!: T;
       await db.withTransactionAsync(async () => {
-        result = await fn();
+        result = await fn(connection);
       });
       return result;
     },
   };
+  return serializeDatabase(connection);
 }
 
 let opening: Promise<SqlDatabase> | null = null;

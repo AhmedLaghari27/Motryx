@@ -20,10 +20,35 @@ export function SettingsScreen() {
   const setUnitSystem = usePreferencesStore((s) => s.setUnitSystem);
   const pollSpeed = usePreferencesStore((s) => s.prefs.pollSpeed);
   const setPollSpeed = usePreferencesStore((s) => s.setPollSpeed);
+  const keepCodeHistory = usePreferencesStore((s) => s.prefs.keepCodeHistory);
+  const setKeepCodeHistory = usePreferencesStore((s) => s.setKeepCodeHistory);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   return (
     <Screen scroll>
+      <Text variant="title">Vehicle tools</Text>
+      <Card>
+        <Button
+          label="Diagnostics"
+          variant="secondary"
+          onPress={() => navigation.navigate('Tabs', { screen: 'Diagnostics' })}
+        />
+        <Button
+          label="GPS Speed"
+          variant="secondary"
+          onPress={() => navigation.navigate('Tabs', { screen: 'Speed' })}
+        />
+        <Button
+          label="Performance tests"
+          variant="secondary"
+          onPress={() => navigation.navigate('Performance')}
+        />
+        <Button
+          label="Vehicle health"
+          variant="secondary"
+          onPress={() => navigation.navigate('Health')}
+        />
+      </Card>
       <Text variant="title">Appearance</Text>
       <Card>
         <Text tone="secondary">
@@ -80,10 +105,37 @@ export function SettingsScreen() {
         </View>
       </Card>
 
+      <Text variant="title">Fault code history</Text>
+      <Card>
+        <Text tone="secondary">
+          {keepCodeHistory
+            ? 'Each time you read fault codes, Motryx keeps the codes, the date and the vehicle on this phone, so you can see which ones come back. Turning this off does not delete what is already saved.'
+            : 'Readings are shown but not kept. Nothing new is added to the history. What is already saved stays until you delete it from the vehicle health screen.'}
+        </Text>
+        <View style={styles.row}>
+          <Button
+            label="Keep history"
+            variant={keepCodeHistory ? 'primary' : 'secondary'}
+            onPress={() => setKeepCodeHistory(true)}
+            style={styles.flex}
+          />
+          <Button
+            label="Do not keep"
+            variant={keepCodeHistory ? 'secondary' : 'primary'}
+            onPress={() => setKeepCodeHistory(false)}
+            style={styles.flex}
+          />
+        </View>
+      </Card>
+
       <PermissionsSection />
 
       <Text variant="title">Help and privacy</Text>
-      <Button label="Adapter help" variant="secondary" onPress={() => navigation.navigate('AdapterHelp')} />
+      <Button
+        label="Adapter help"
+        variant="secondary"
+        onPress={() => navigation.navigate('AdapterHelp')}
+      />
       <Button label="Privacy" variant="secondary" onPress={() => navigation.navigate('Privacy')} />
 
       <DataSection />
@@ -91,7 +143,11 @@ export function SettingsScreen() {
       <Text variant="title">About</Text>
       <Card>
         <Text tone="secondary">Review what Motryx needs, and the safety and privacy notes.</Text>
-        <Button label="Replay welcome" variant="secondary" onPress={() => void reopenOnboarding()} />
+        <Button
+          label="Replay welcome"
+          variant="secondary"
+          onPress={() => void reopenOnboarding()}
+        />
         <Text variant="caption" tone="secondary">
           Motryx version {APP_VERSION}
         </Text>
@@ -125,6 +181,6 @@ const SPEED_TEXT: Record<PollSpeed, string> = {
 };
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: spacing.md },
-  flex: { flex: 1 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  flex: { flex: 1, minWidth: 120 },
 });

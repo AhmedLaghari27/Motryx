@@ -4,14 +4,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { typography, type ThemeColors, type TypographyVariant } from '@/theme/tokens';
 
 export type TextTone =
-  | 'primary'
-  | 'secondary'
-  | 'disabled'
-  | 'accent'
-  | 'live'
-  | 'warn'
-  | 'error'
-  | 'stale';
+  'primary' | 'secondary' | 'disabled' | 'accent' | 'live' | 'warn' | 'error' | 'stale';
 
 const toneKey: Record<TextTone, keyof ThemeColors> = {
   primary: 'textPrimary',
@@ -34,7 +27,13 @@ type Props = RNTextProps & {
   numeric?: boolean;
 };
 
-export function Text({ variant = 'body', tone = 'primary', numeric = false, style, ...rest }: Props) {
+export function Text({
+  variant = 'body',
+  tone = 'primary',
+  numeric = false,
+  style,
+  ...rest
+}: Props) {
   const { colors } = useTheme();
   const t = typography[variant];
   return (

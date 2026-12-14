@@ -33,10 +33,10 @@ export function ConnectionBadge() {
     <View
       accessible
       accessibilityLabel={`Adapter status: ${text}`}
-      style={[styles.badge, { backgroundColor: colors.surface, borderColor: colors.border }]}
+      style={[styles.badge, { backgroundColor: colors.surfaceRaised, borderColor: colors.border }]}
     >
       <Animated.View style={[styles.dot, { backgroundColor: color }, pulse]} />
-      <Text variant="caption" tone="secondary">
+      <Text variant="caption" tone="secondary" style={{ flexShrink: 1 }}>
         {text}
       </Text>
     </View>
@@ -49,7 +49,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm - 2,
     paddingHorizontal: spacing.md,
-    paddingVertical: 6,
+    paddingVertical: spacing.sm,
+    flexShrink: 1,
     borderRadius: radius.chip,
     borderWidth: 1,
   },

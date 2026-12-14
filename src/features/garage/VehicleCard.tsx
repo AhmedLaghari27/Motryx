@@ -11,9 +11,10 @@ type Props = {
   active: boolean;
   onEdit: () => void;
   onMakeActive: () => void;
+  onHealth: () => void;
 };
 
-export function VehicleCard({ vehicle, active, onEdit, onMakeActive }: Props) {
+export function VehicleCard({ vehicle, active, onEdit, onMakeActive, onHealth }: Props) {
   const reduce = useReducedMotion();
   const subtitle = vehicleSubtitle(vehicle);
 
@@ -44,6 +45,13 @@ export function VehicleCard({ vehicle, active, onEdit, onMakeActive }: Props) {
             />
           )}
           <Button
+            label="Health"
+            variant="secondary"
+            onPress={onHealth}
+            accessibilityLabel={`Health and reports for ${vehicle.nickname}`}
+            style={styles.action}
+          />
+          <Button
             label="Edit"
             variant="ghost"
             onPress={onEdit}
@@ -59,6 +67,6 @@ export function VehicleCard({ vehicle, active, onEdit, onMakeActive }: Props) {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: spacing.md },
   titles: { flex: 1, gap: spacing.xs },
-  actions: { flexDirection: 'row', gap: spacing.md },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   action: { flex: 1 },
 });

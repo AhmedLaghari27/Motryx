@@ -29,7 +29,7 @@ async function createTestDb(): Promise<SqlDatabase> {
     return rows;
   };
 
-  return {
+  const db: SqlDatabase = {
     exec: async (sql) => {
       raw.exec(sql);
     },
@@ -39,10 +39,10 @@ async function createTestDb(): Promise<SqlDatabase> {
     },
     all: async <T>(sql: string, params: SqlParam[] = []) => query<T>(sql, params),
     first: async <T>(sql: string, params: SqlParam[] = []) => query<T>(sql, params)[0] ?? null,
-    transaction: async <T>(fn: () => Promise<T>) => {
+    transaction: async <T>(fn: (db: SqlDatabase) => Promise<T>) => {
       raw.exec('BEGIN');
       try {
-        const result = await fn();
+        const result = await fn(db);
         raw.exec('COMMIT');
         return result;
       } catch (error) {
@@ -51,6 +51,7 @@ async function createTestDb(): Promise<SqlDatabase> {
       }
     },
   };
+  return db;
 }
 
 const fields = (nickname: string, over: Partial<VehicleFields> = {}): VehicleFields => ({
@@ -69,8 +70,8 @@ describe('vehicle repository (real SQL)', () => {
   });
 
   it('migrates a new database to the latest version and is safe to run again', async () => {
-    expect((await db.first<{ user_version: number }>('PRAGMA user_version'))?.user_version).toBe(3);
-    await expect(runMigrations(db)).resolves.toBe(3);
+    expect((await db.first<{ user_version: number }>('PRAGMA user_version'))?.user_version).toBe(4);
+    await expect(runMigrations(db)).resolves.toBe(4);
   });
 
   it('starts empty with no active vehicle', async () => {

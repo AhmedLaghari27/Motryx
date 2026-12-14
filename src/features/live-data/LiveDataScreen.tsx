@@ -148,7 +148,7 @@ function Catalogue({ capabilities }: { capabilities: VehicleCapabilities }) {
 
       <SectionList
         sections={sections}
-        keyExtractor={(item) => item.sensor.id}
+        keyExtractor={(item, index) => item?.sensor?.id ?? `row-${index}`}
         stickySectionHeadersEnabled={false}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}

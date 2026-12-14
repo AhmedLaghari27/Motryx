@@ -1,6 +1,6 @@
 import { elmErrorToAdapterError, type AdapterErrorCode } from './errors';
 import type { Elm327Client } from './Elm327Client';
-import { compactHex } from './responses';
+import { parseMode01Response } from '../decoder/mode01';
 
 export type AdapterInfo = {
   /** What the adapter claims. Cheap clones often fake this, so never rely on it. */
@@ -70,7 +70,7 @@ export async function initializeAdapter(
   //    searches for the protocol.
   const probe = await client.send('0100', { timeoutMs: t.probe });
   if (!probe.ok) return fail(elmErrorToAdapterError(probe.error));
-  if (!probe.lines.some((line) => compactHex(line).includes('4100'))) return fail('MALFORMED');
+  if (!parseMode01Response(probe.lines, 0, 4)) return fail('MALFORMED');
 
   // 4. Which protocol did it pick? Nice to know, never required.
   const dpn = await client.send('ATDPN', { timeoutMs: t.query });
