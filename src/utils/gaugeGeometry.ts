@@ -1,3 +1,5 @@
+import type { Reading } from '@/types/telemetry';
+
 /**
  * Gauge geometry shared by the onboarding hero now and the cockpit gauges later.
  * Angles are degrees from +x, increasing clockwise on screen. The dial sweeps 240 degrees,
@@ -37,4 +39,20 @@ export function tickLine(cx: number, cy: number, rInner: number, rOuter: number,
   const p1 = polar(cx, cy, rInner, a);
   const p2 = polar(cx, cy, rOuter, a);
   return { x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y };
+}
+
+/** A position is meaningful only when status AND numeric data allow it. Waiting always wins. */
+export function dialPosition(
+  reading: Reading,
+  fill: number | null,
+  waiting?: string,
+): number | null {
+  return !waiting &&
+    (reading.status === 'live' || reading.status === 'stale') &&
+    typeof reading.value === 'number' &&
+    Number.isFinite(reading.value) &&
+    fill !== null &&
+    Number.isFinite(fill)
+    ? Math.max(0, Math.min(1, fill))
+    : null;
 }

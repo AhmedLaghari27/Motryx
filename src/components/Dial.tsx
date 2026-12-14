@@ -11,26 +11,11 @@ import Animated, {
 import type { Reading } from '@/types/telemetry';
 import { useTheme } from '@/theme/ThemeProvider';
 import { statusColor } from '@/theme/statusColor';
-import { arcPath, polar, tickLine, valueToAngle } from '@/utils/gaugeGeometry';
+import { arcPath, dialPosition, polar, tickLine, valueToAngle } from '@/utils/gaugeGeometry';
 import { Text } from './Text';
 
 const Needle = Animated.createAnimatedComponent(Line);
 const C = 150;
-/** A position is meaningful only when status AND numeric data allow it. Waiting always wins. */
-export function dialPosition(
-  reading: Reading,
-  fill: number | null,
-  waiting?: string,
-): number | null {
-  return !waiting &&
-    (reading.status === 'live' || reading.status === 'stale') &&
-    typeof reading.value === 'number' &&
-    Number.isFinite(reading.value) &&
-    fill !== null &&
-    Number.isFinite(fill)
-    ? Math.max(0, Math.min(1, fill))
-    : null;
-}
 
 type Props = {
   reading: Reading;
@@ -54,7 +39,7 @@ export const Dial = React.memo(function Dial({
   const { colors } = useTheme();
   const target = dialPosition(reading, fill, waiting);
   const reduce = useReducedMotion();
-  const position = useSharedValue(target ?? 0);
+  const position = useSharedValue(reduce ? (target ?? 0) : 0);
   const previous = useRef<{ status: string; identity: string; target: number | null } | null>(null);
   const identity = `${reading.sensorId}:${reading.source}`;
   useEffect(() => {
@@ -69,15 +54,9 @@ export const Dial = React.memo(function Dial({
             : target,
         );
       } else {
-        position.set(
-          reduce ||
-            !was ||
-            was.identity !== identity ||
-            was.status !== 'live' ||
-            was.target === null
-            ? target
-            : withTiming(target, { duration: 160 }),
-        );
+        const firstLive = !was || was.target === null || was.identity !== identity;
+        if (firstLive && !reduce) position.set(0);
+        position.set(reduce ? target : withTiming(target, { duration: firstLive ? 450 : 160 }));
       }
     }
     previous.current = {

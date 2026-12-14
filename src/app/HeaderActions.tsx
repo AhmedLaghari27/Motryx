@@ -16,7 +16,7 @@ export function HeaderActions() {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Adapter connection"
-        hitSlop={{ top: 10, bottom: 10 }}
+        style={styles.connection}
         onPress={() => navigation.navigate('Connection')}
       >
         <ConnectionBadge />
@@ -35,5 +35,6 @@ export function HeaderActions() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginRight: spacing.sm },
-  button: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  connection: { minHeight: 48, justifyContent: 'center', flexShrink: 1 },
+  button: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
 });

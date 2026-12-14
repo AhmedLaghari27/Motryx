@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { spokenReading } from '@/utils/spokenReading';
 import { Dial } from './Dial';
 import { statusColor } from '@/theme/statusColor';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -70,13 +71,7 @@ export const ReadingTile = React.memo(function ReadingTile({
   return (
     <View
       accessible
-      accessibilityLabel={
-        waiting
-          ? `${label}, ${waiting}`
-          : `${label}, ${waiting ? '—' : view.valueText} ${view.unitText}, ${view.statusLabel}${
-              rangeText ? `, scale ${rangeText.min} to ${rangeText.max}` : ''
-            }${note ? `, ${note}` : ''}`.replace(/\s+/g, ' ')
-      }
+      accessibilityLabel={`${spokenReading(label, reading, now, waiting)}${note ? `, ${note}` : ''}`}
       style={[
         styles.tile,
         {
@@ -199,5 +194,11 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     minHeight: 132,
   },
-  valueRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.xs + 2, minHeight: 40 },
+  valueRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
+    gap: spacing.xs + 2,
+    minHeight: 40,
+  },
 });

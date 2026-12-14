@@ -26,6 +26,29 @@ export function SettingsScreen() {
 
   return (
     <Screen scroll>
+      <Text variant="title">Vehicle tools</Text>
+      <Card>
+        <Button
+          label="Diagnostics"
+          variant="secondary"
+          onPress={() => navigation.navigate('Tabs', { screen: 'Diagnostics' })}
+        />
+        <Button
+          label="GPS Speed"
+          variant="secondary"
+          onPress={() => navigation.navigate('Tabs', { screen: 'Speed' })}
+        />
+        <Button
+          label="Performance tests"
+          variant="secondary"
+          onPress={() => navigation.navigate('Performance')}
+        />
+        <Button
+          label="Vehicle health"
+          variant="secondary"
+          onPress={() => navigation.navigate('Health')}
+        />
+      </Card>
       <Text variant="title">Appearance</Text>
       <Card>
         <Text tone="secondary">
@@ -108,7 +131,11 @@ export function SettingsScreen() {
       <PermissionsSection />
 
       <Text variant="title">Help and privacy</Text>
-      <Button label="Adapter help" variant="secondary" onPress={() => navigation.navigate('AdapterHelp')} />
+      <Button
+        label="Adapter help"
+        variant="secondary"
+        onPress={() => navigation.navigate('AdapterHelp')}
+      />
       <Button label="Privacy" variant="secondary" onPress={() => navigation.navigate('Privacy')} />
 
       <DataSection />
@@ -116,7 +143,11 @@ export function SettingsScreen() {
       <Text variant="title">About</Text>
       <Card>
         <Text tone="secondary">Review what Motryx needs, and the safety and privacy notes.</Text>
-        <Button label="Replay welcome" variant="secondary" onPress={() => void reopenOnboarding()} />
+        <Button
+          label="Replay welcome"
+          variant="secondary"
+          onPress={() => void reopenOnboarding()}
+        />
         <Text variant="caption" tone="secondary">
           Motryx version {APP_VERSION}
         </Text>
@@ -150,6 +181,6 @@ const SPEED_TEXT: Record<PollSpeed, string> = {
 };
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: spacing.md },
-  flex: { flex: 1 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  flex: { flex: 1, minWidth: 120 },
 });

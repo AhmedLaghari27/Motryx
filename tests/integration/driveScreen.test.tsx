@@ -121,7 +121,9 @@ it('displays a live value, stale age, correct source, then glance mode without n
   });
   const ui = await render(<DriveScreen onExit={exit} />);
   expect(screen.getByTestId('needle-engine.rpm')).toBeTruthy();
-  expect(screen.getByLabelText(/Engine RPM, 3,?210 rpm, Live, OBD-II/)).toBeTruthy();
+  expect(
+    screen.getByLabelText(/Engine speed, 3,?210, revolutions per minute, live, from the vehicle/),
+  ).toBeTruthy();
   await act(async () =>
     telemetry.set({
       ...telemetry.get('engine.rpm')!,
@@ -236,4 +238,65 @@ it('reflows the dials on rotation and validates the typed RPM scale', async () =
   expect(screen.getByText(/RPM reference band: 4.5–5.0/)).toBeTruthy();
   await ui.unmount();
   dimensions.mockRestore();
+});
+
+it.each(['unknown', 'unsupported', 'error'] as const)(
+  'shows an empty Drive dial for %s, with unit, source and freshness',
+  async (status) => {
+    telemetry.set({
+      sensorId: 'engine.rpm',
+      value: 2400,
+      unit: 'rpm',
+      status,
+      source: 'OBD-II Mode 01',
+      timestamp: null,
+    });
+    const ui = await render(<DriveScreen />);
+    expect(screen.queryByTestId('needle-engine.rpm')).toBeNull();
+    expect(
+      screen.getByLabelText(
+        new RegExp(
+          `Engine speed, no reading, revolutions per minute, ${status}, from the vehicle.*freshness unknown`,
+        ),
+      ),
+    ).toBeTruthy();
+    await ui.unmount();
+  },
+);
+it('retains the last reading as stale and stops polling after Bluetooth disconnects', async () => {
+  telemetry.set({
+    sensorId: 'engine.rpm',
+    value: 2400,
+    unit: 'rpm',
+    status: 'live',
+    source: 'OBD',
+    timestamp: Date.now(),
+  });
+  const ui = await render(<DriveScreen />);
+  await act(async () => useConnectionStore.setState({ state: 'disconnected' }));
+  expect(screen.getByLabelText(/Engine speed, 2400, revolutions per minute, stale/)).toBeTruthy();
+  expect(screen.getByTestId('needle-engine.rpm')).toBeTruthy();
+  expect(screen.getByText('Disconnected')).toBeTruthy();
+  expect(poller.getActive().size).toBe(0);
+  await ui.unmount();
+});
+it.each(['metric', 'imperial'] as const)('shows real speed in %s units', async (unitSystem) => {
+  usePreferencesStore.setState({ prefs: { ...usePreferencesStore.getState().prefs, unitSystem } });
+  telemetry.set({
+    sensorId: 'vehicle.speed',
+    value: 96.56064,
+    unit: 'km/h',
+    status: 'live',
+    source: 'OBD',
+    timestamp: Date.now(),
+  });
+  const ui = await render(<DriveScreen />);
+  expect(
+    screen.getByLabelText(
+      unitSystem === 'metric'
+        ? /Speed, 97, kilometres per hour, live/
+        : /Speed, 60, miles per hour, live/,
+    ),
+  ).toBeTruthy();
+  await ui.unmount();
 });

@@ -10,7 +10,7 @@ export function statusColor(colors: ThemeColors, status: ReadingStatus): string 
     case 'unsupported':
       return colors.unsupported;
     case 'unknown':
-      return colors.textSecondary;
+      return colors.unknown;
     case 'error':
       return colors.error;
   }

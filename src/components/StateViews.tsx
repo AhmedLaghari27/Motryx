@@ -31,7 +31,11 @@ function StateView({
   return (
     <View style={styles.center} accessibilityRole={tone === 'error' ? 'alert' : undefined}>
       {icon ? (
-        <Icon name={icon} size={40} color={tone === 'error' ? colors.error : colors.textSecondary} />
+        <Icon
+          name={icon}
+          size={40}
+          color={tone === 'error' ? colors.error : colors.textSecondary}
+        />
       ) : null}
       <Text variant="title" style={styles.centerText}>
         {title}
@@ -50,7 +54,12 @@ function StateView({
         />
       ) : null}
       {secondaryActionLabel && onSecondaryAction ? (
-        <Button label={secondaryActionLabel} onPress={onSecondaryAction} variant="ghost" style={styles.secondary} />
+        <Button
+          label={secondaryActionLabel}
+          onPress={onSecondaryAction}
+          variant="ghost"
+          style={styles.secondary}
+        />
       ) : null}
     </View>
   );
@@ -70,6 +79,9 @@ export function ErrorState(props: StateProps) {
 export function LoadingState({ label = 'Loading', message }: { label?: string; message?: string }) {
   return (
     <View style={styles.center} accessibilityRole="progressbar" accessibilityLabel={label}>
+      <Text variant="label" tone="secondary">
+        {label}
+      </Text>
       <Skeleton width="60%" height={20} />
       <Skeleton width="80%" height={14} />
       <Skeleton width="50%" height={14} />
@@ -83,8 +95,14 @@ export function LoadingState({ label = 'Loading', message }: { label?: string; m
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md, padding: spacing.xl },
-  centerText: { textAlign: 'center' },
+  center: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.md,
+    padding: spacing.xl,
+  },
+  centerText: { textAlign: 'center', maxWidth: 480, flexShrink: 1 },
   action: { marginTop: spacing.sm, alignSelf: 'stretch' },
   secondary: { alignSelf: 'stretch' },
 });

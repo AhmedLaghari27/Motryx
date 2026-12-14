@@ -27,3 +27,36 @@ describe('gauge geometry', () => {
     expect(t.y2).toBeCloseTo(5, 6);
   });
 });
+
+import { dialPosition } from '@/utils/gaugeGeometry';
+import { fraction } from '@/core/dashboard/gaugeRange';
+import type { Reading } from '@/types/telemetry';
+const reading: Reading = {
+  sensorId: 'engine.rpm',
+  value: 2400,
+  unit: 'rpm',
+  status: 'live',
+  source: 'OBD',
+  timestamp: 1,
+};
+it('places the real value and typed red zone on the same scale', () => {
+  const range = { min: 0, max: 8000 };
+  expect(valueToAngle(fraction(2400, range)!)).toBe(222);
+  expect(valueToAngle(fraction(6500, range)!)).toBe(345);
+  expect(dialPosition(reading, 2)).toBe(1);
+  expect(dialPosition(reading, -1)).toBe(0);
+});
+it.each(['unknown', 'unsupported', 'error'] as const)(
+  'has no %s needle even with numeric data',
+  (status) => {
+    expect(dialPosition({ ...reading, status }, 0.3)).toBeNull();
+  },
+);
+it('retains real zero and stale values but rejects missing, invalid and waiting values', () => {
+  expect(dialPosition({ ...reading, value: 0 }, 0)).toBe(0);
+  expect(dialPosition({ ...reading, status: 'stale' }, 0.3)).toBe(0.3);
+  expect(dialPosition(reading, 0.3, 'Waiting')).toBeNull();
+  expect(dialPosition({ ...reading, value: NaN }, 0.3)).toBeNull();
+  expect(dialPosition({ ...reading, value: null }, 0)).toBeNull();
+  expect(dialPosition(reading, NaN)).toBeNull();
+});

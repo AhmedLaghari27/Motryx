@@ -32,6 +32,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { radius, spacing } from '@/theme/tokens';
 import type { Reading } from '@/types/telemetry';
 import { describeReading, readingMetadata, toDisplayReading } from '@/utils/readingDisplay';
+import { spokenReading } from '@/utils/spokenReading';
 import { useNow } from '@/utils/useNow';
 import { drivePids, driveReading, driveSensors, parseRpmScale, type SpeedSource } from './model';
 
@@ -42,7 +43,7 @@ const SPEED = getSensorById('vehicle.speed')!;
 const SPEED_RANGE = defaultRange(SPEED);
 
 /** A dedicated view entered from Cockpit. Unmounting Cockpit releases its own polling interests. */
-export function DriveScreen({ onExit }: { onExit: () => void }) {
+export function DriveScreen({ onExit }: { onExit?: () => void }) {
   const { colors } = useTheme();
   const { width, height } = useWindowDimensions();
   const landscape = width > height;
@@ -69,6 +70,7 @@ export function DriveScreen({ onExit }: { onExit: () => void }) {
   useFocusEffect(
     useCallback(() => {
       const back = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (!onExit) return false;
         onExit();
         return true;
       });
@@ -114,9 +116,12 @@ export function DriveScreen({ onExit }: { onExit: () => void }) {
   );
 
   return (
-    <Screen edges={['top', 'bottom', 'left', 'right']} contentStyle={styles.screen}>
+    <Screen
+      edges={onExit ? ['top', 'bottom', 'left', 'right'] : ['top', 'left', 'right']}
+      contentStyle={styles.screen}
+    >
       <View style={styles.toolbar}>
-        <Button label="Cockpit" variant="ghost" onPress={onExit} />
+        {onExit ? <Button label="Cockpit" variant="ghost" onPress={onExit} /> : null}
         <Text variant="title" style={styles.grow}>
           Drive
         </Text>
@@ -321,6 +326,8 @@ export function Instrument({
   compact = false,
 }: InstrumentProps & { reading: Reading; now: number; waiting?: string }) {
   const { colors } = useTheme();
+  const { fontScale } = useWindowDimensions();
+  const largeText = fontScale > 1.3;
   const units = usePreferencesStore((s) => s.prefs.unitSystem);
   const shown = { ...toDisplayReading(reading, units), unit: displayUnit(reading.unit, units) };
   const view = describeReading(shown, now);
@@ -373,7 +380,7 @@ export function Instrument({
   return (
     <View
       accessible
-      accessibilityLabel={`${label}, ${valueText} ${shown.unit}, ${state}, ${readingMetadata(shown, now)}`}
+      accessibilityLabel={spokenReading(label, shown, now, waiting)}
       style={[
         styles.instrument,
         { backgroundColor: colors.surface, borderColor: colors.border },
@@ -395,9 +402,10 @@ export function Instrument({
           tickLabels={labels}
           redFrom={redFrom}
         >
-          {numbers}
+          {largeText ? null : numbers}
         </Dial>
       )}
+      {largeText && !compact && !glance ? numbers : null}
       <Text variant={compact ? 'caption' : 'label'} tone={tone}>
         {state}
       </Text>

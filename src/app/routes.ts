@@ -1,6 +1,8 @@
 import type { NavigatorScreenParams } from '@react-navigation/native';
 
 export type TabParamList = {
+  Drive: undefined;
+  Settings: undefined;
   Cockpit: undefined;
   LiveData: undefined;
   Diagnostics: undefined;

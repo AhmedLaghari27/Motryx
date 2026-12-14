@@ -1,5 +1,11 @@
 import React from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -43,10 +49,30 @@ export function Button({
   };
 
   const palette = {
-    primary: { bg: colors.accent, pressed: colors.accent, fg: colors.onAccent, border: colors.accent },
-    secondary: { bg: colors.surfaceRaised, pressed: colors.surfacePressed, fg: colors.textPrimary, border: colors.border },
-    ghost: { bg: 'transparent', pressed: colors.surfacePressed, fg: colors.accent, border: 'transparent' },
-    destructive: { bg: colors.error, pressed: colors.error, fg: colors.onAccent, border: colors.error },
+    primary: {
+      bg: colors.accent,
+      pressed: colors.accent,
+      fg: colors.onAccent,
+      border: colors.accent,
+    },
+    secondary: {
+      bg: colors.surfaceRaised,
+      pressed: colors.surfacePressed,
+      fg: colors.textPrimary,
+      border: colors.border,
+    },
+    ghost: {
+      bg: 'transparent',
+      pressed: colors.surfacePressed,
+      fg: colors.accent,
+      border: 'transparent',
+    },
+    destructive: {
+      bg: colors.error,
+      pressed: colors.error,
+      fg: colors.onAccent,
+      border: colors.error,
+    },
   }[variant];
 
   const inactive = disabled || loading;
@@ -67,14 +93,15 @@ export function Button({
           {
             backgroundColor: pressed ? palette.pressed : palette.bg,
             borderColor: palette.border,
-            opacity: disabled ? 0.4 : pressed && variant === 'primary' ? 0.9 : 1,
+            opacity: 1,
+            borderStyle: disabled ? 'dashed' : 'solid',
           },
         ]}
       >
         {loading ? (
           <ActivityIndicator color={palette.fg} />
         ) : (
-          <Text variant="button" style={{ color: palette.fg }}>
+          <Text variant="button" style={{ color: palette.fg, textAlign: 'center', flexShrink: 1 }}>
             {label}
           </Text>
         )}
@@ -86,7 +113,8 @@ export function Button({
 const styles = StyleSheet.create({
   base: {
     minHeight: minTouchTarget,
-    paddingHorizontal: spacing.xl,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
     borderRadius: radius.control,
     borderWidth: 1,
     alignItems: 'center',

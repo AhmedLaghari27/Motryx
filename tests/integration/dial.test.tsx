@@ -70,7 +70,7 @@ it('draws real zero, but no needle for missing, waiting or non-finite data', asy
 });
 it('animates live changes, cancels on stale, and never animates stale updates', async () => {
   const ui = await render(<Dial reading={reading} fill={0.3} />);
-  expect(withTiming).not.toHaveBeenCalled();
+  expect(withTiming).toHaveBeenCalledWith(0.3, { duration: 450 });
   await ui.rerender(<Dial reading={{ ...reading, value: 4000 }} fill={0.5} />);
   expect(withTiming).toHaveBeenCalledWith(0.5, { duration: 160 });
   jest.mocked(withTiming).mockClear();

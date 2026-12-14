@@ -12,7 +12,12 @@ type Props = {
   contentStyle?: StyleProp<ViewStyle>;
 };
 
-export function Screen({ children, scroll = false, edges = ['left', 'right'], contentStyle }: Props) {
+export function Screen({
+  children,
+  scroll = false,
+  edges = ['left', 'right'],
+  contentStyle,
+}: Props) {
   const { colors } = useTheme();
   return (
     <SafeAreaView edges={edges} style={[styles.fill, { backgroundColor: colors.bg }]}>
@@ -33,5 +38,5 @@ export function Screen({ children, scroll = false, edges = ['left', 'right'], co
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  content: { padding: spacing.lg, gap: spacing.lg },
+  content: { padding: spacing.lg, paddingBottom: spacing.xl, gap: spacing.xl },
 });

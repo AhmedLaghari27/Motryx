@@ -12,7 +12,10 @@ export function Skeleton({ width, height, radius = 8 }: Props) {
     <Animated.View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[{ width, height, borderRadius: radius, backgroundColor: colors.surfaceRaised }, pulse]}
+      style={[
+        { width, height, borderRadius: radius, backgroundColor: colors.surfaceRaised },
+        pulse,
+      ]}
     />
   );
 }
