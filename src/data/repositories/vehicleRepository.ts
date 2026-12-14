@@ -60,7 +60,7 @@ async function ensureActive(db: SqlDatabase): Promise<void> {
 }
 
 export async function createVehicle(db: SqlDatabase, fields: VehicleFields, id: string, now: number): Promise<Vehicle> {
-  await db.transaction(async () => {
+  await db.transaction(async (db) => {
     await db.run(
       'INSERT INTO vehicles (id, nickname, make, model, year, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
       [id, fields.nickname, fields.make, fields.model, fields.year, now, now],
@@ -85,7 +85,7 @@ export async function updateVehicle(
 }
 
 export async function deleteVehicle(db: SqlDatabase, id: string): Promise<void> {
-  await db.transaction(async () => {
+  await db.transaction(async (db) => {
     // Health data belongs to the vehicle and goes with it. Recorded sessions are kept, as before.
     await db.run('DELETE FROM dtc_findings WHERE read_id IN (SELECT id FROM diagnostic_reads WHERE vehicle_id = ?)', [id]);
     await db.run('DELETE FROM diagnostic_reads WHERE vehicle_id = ?', [id]);

@@ -342,3 +342,27 @@ describe('MaintenanceFormScreen', () => {
     expect(screen.getByText('Record not found')).toBeTruthy();
   });
 });
+
+it.each([[TrendsScreen, 'Could not load trends'], [MaintenanceScreen, 'Could not load maintenance']] as const)('offers retry for failed health subpage reads', async (Component, title) => {
+ const good = mockDb;
+ mockDb = { ...good, all: async () => { throw new Error('disk unavailable'); } } as SqlDatabase;
+ await render(<Component />);
+ await settle();
+ expect(screen.getByText(title)).toBeTruthy();
+ mockDb = good;
+ await fireEvent.press(screen.getByLabelText('Try again'));
+ await settle();
+ expect(screen.queryByText(title)).toBeNull();
+});
+
+it('preserves exact stored distances when only notes are edited in imperial units', async () => {
+ usePreferencesStore.setState({ prefs: { ...DEFAULT_PREFERENCES, unitSystem: 'imperial' } });
+ await saveMaintenance(mockDb, { ...oil, odometerKm: 80000.25, nextDueKm: 90000.75 });
+ await useHealthStore.getState().load('v1');
+ mockParams = { vehicleId: 'v1', recordId: 'm1' };
+ await render(<MaintenanceFormScreen />);
+ await fireEvent.changeText(screen.getByLabelText('Notes, optional'), 'Only changed notes');
+ await fireEvent.press(screen.getByText('Save changes'));
+ await settle();
+ expect(useHealthStore.getState().records[0]).toMatchObject({ odometerKm: 80000.25, nextDueKm: 90000.75 });
+});

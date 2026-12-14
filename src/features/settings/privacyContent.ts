@@ -4,7 +4,7 @@ export type PrivacyItem = { title: string; body: string };
 export const PRIVACY_ITEMS: readonly PrivacyItem[] = [
   {
     title: 'Your data stays on this phone',
-    body: 'Motryx has no account and no server. Vehicles, settings, cockpit layouts, recorded sessions and performance runs are stored on this device. Run summaries are shared only when you choose Share and select a destination.',
+    body: 'Motryx has no account and no server. Vehicles, settings, cockpit layouts, recorded sessions, fault code history, maintenance records and performance runs are stored on this device. Database backups are disabled. Reports and run summaries are shared only when you choose Share and select a destination.',
   },
   {
     title: 'Bluetooth',

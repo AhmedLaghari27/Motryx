@@ -1,3 +1,4 @@
+import { useMounted } from '@/utils/useMounted';
 import React, { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
@@ -22,8 +23,9 @@ function readDistance(text: string, system: 'metric' | 'imperial'): { km: number
 }
 
 export function MaintenanceFormScreen() {
+  const isMounted = useMounted();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { recordId } = useRoute<RouteProp<RootStackParamList, 'MaintenanceForm'>>().params;
+  const { recordId, vehicleId } = useRoute<RouteProp<RootStackParamList, 'MaintenanceForm'>>().params;
   const system = usePreferencesStore((s) => s.prefs.unitSystem);
   const records = useHealthStore((s) => s.records);
   const saveRecord = useHealthStore((s) => s.saveRecord);
@@ -53,8 +55,10 @@ export function MaintenanceFormScreen() {
   }
 
   const submit = async () => {
-    const odo = readDistance(odometer, system);
-    const next = readDistance(nextDueKm, system);
+    const odo = existing && odometer === shown(existing.odometerKm, system)
+      ? { km: existing.odometerKm, bad: false } : readDistance(odometer, system);
+    const next = existing && nextDueKm === shown(existing.nextDueKm, system)
+      ? { km: existing.nextDueKm, bad: false } : readDistance(nextDueKm, system);
     const found = validateMaintenance(
       { kind, title, doneOn, odometerKm: odo.km, notes, nextDueOn: nextDueOn.trim(), nextDueKm: next.km },
       todayISO(Date.now()),
@@ -67,7 +71,9 @@ export function MaintenanceFormScreen() {
     const result = await saveRecord(
       { kind, title, doneOn, odometerKm: odo.km, notes, nextDueOn: nextDueOn.trim(), nextDueKm: next.km },
       existing ?? undefined,
+      vehicleId,
     );
+    if (!isMounted()) return;
     setSaving(false);
     if (result.ok) navigation.goBack();
     else setSaveError(result.message);
@@ -81,7 +87,7 @@ export function MaintenanceFormScreen() {
         text: 'Delete',
         style: 'destructive',
         onPress: () =>
-          void removeRecord(existing.id).then((ok) => (ok ? navigation.goBack() : setSaveError('Could not delete. Try again.'))),
+          void removeRecord(existing.id).then((ok) => (isMounted() ? (ok ? navigation.goBack() : setSaveError('Could not delete. Try again.')) : undefined)),
       },
     ]);
   };

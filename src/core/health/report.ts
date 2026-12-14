@@ -103,7 +103,8 @@ export function maintenanceSection(
     }
     lines.push(`${d.status === 'overdue' ? 'Overdue' : 'Coming up'}: ${d.record.title} ${parts.join('; ')}.`);
   }
-  if (!due.some((d) => d.status !== 'later')) lines.push(`Nothing is overdue or due within the next ${LIMITS.dueSoonDays} days by your own reminders.`);
+  if (due.some(d => d.record.nextDueKm !== null && d.byDistance === null)) lines.push('Distance reminders cannot be assessed until you enter an odometer reading.');
+  if (!due.some((d) => d.status !== 'later') && !due.some(d => d.record.nextDueKm !== null && d.byDistance === null)) lines.push(`Nothing is overdue or due within the next ${LIMITS.dueSoonDays} days by your own reminders.`);
   const recent = records.slice(0, 5).map((r) => `${r.doneOn}: ${r.title}${r.odometerKm !== null ? ` at ${f.distanceKm(r.odometerKm)}` : ''}`);
   lines.push(`Most recent work: ${recent.join('; ')}.`);
   return { title: 'Maintenance', lines };

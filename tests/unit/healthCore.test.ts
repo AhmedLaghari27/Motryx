@@ -371,3 +371,10 @@ describe('report text and exports', () => {
     expect(trends[1]).toBe('Corolla,2026-03-01,Coolant temperature,°C,50,90.123,80,100,no');
   });
 });
+
+it('guards formula prefixes hidden behind whitespace and line breaks', () => {
+ const csv = toCsv(['text'], [['  =1+1'], ['\n=1+1'], ['\t+1'], ['@SUM(A1)']]);
+ expect(csv).toContain("'  =1+1");
+ expect(csv).toContain("'\n=1+1");
+ expect(csv).toContain("'\t+1");
+});

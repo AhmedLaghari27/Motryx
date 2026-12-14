@@ -6,7 +6,7 @@ import { newId } from '@/utils/id';
 import { usePreferencesStore } from './preferences.store';
 
 type DashboardStore = {
-  status: 'loading' | 'ready';
+  status: 'loading' | 'ready' | 'error';
   state: model.DashboardState;
   /** Why the last change was refused (a limit, an empty name). Cleared by the next change that works. */
   notice: string | null;
@@ -43,12 +43,15 @@ type DashboardStore = {
 const makeId: model.IdMaker = (prefix) => newId(prefix);
 
 export const useDashboardStore = create<DashboardStore>((set, get) => {
+  let generation = 0;
+  let writes: Promise<void> = Promise.resolve();
   const persist = (state: model.DashboardState) => {
-    saveDashboards(kvStorage, state).then(
-      () => set({ saveFailed: false }),
+    const mine = generation;
+    writes = writes.then(() => saveDashboards(kvStorage, state)).then(
+      () => { if (mine === generation) set({ saveFailed: false }); },
       (error) => {
         console.warn('Could not save dashboard layouts', error);
-        set({ saveFailed: true });
+        if (mine === generation) set({ saveFailed: true });
       },
     );
   };
@@ -82,10 +85,17 @@ export const useDashboardStore = create<DashboardStore>((set, get) => {
     saveFailed: false,
 
     hydrate: async () => {
-      const { dashboard, wide } = usePreferencesStore.getState().prefs;
-      const state = await loadDashboards(kvStorage, { dashboard, wide }, makeId);
-      set({ state, status: 'ready' });
-      persist(state); // the first run saves the migrated cockpit, so it is only migrated once
+      const mine = ++generation;
+      await writes;
+      try {
+        const { dashboard, wide } = usePreferencesStore.getState().prefs;
+        const state = await loadDashboards(kvStorage, { dashboard, wide }, makeId);
+        if (mine !== generation) return;
+        set({ state, status: 'ready' });
+        persist(state);
+      } catch {
+        if (mine === generation) set({ status: 'error' });
+      }
     },
     clearNotice: () => set({ notice: null }),
 
@@ -110,7 +120,9 @@ export const useDashboardStore = create<DashboardStore>((set, get) => {
     removeLayout: (layoutId) => attempt((s) => model.removeLayout(s, layoutId)),
 
     reset: async () => {
+      generation += 1;
       set({ state: model.initialState(makeId), notice: null, saveFailed: false, status: 'ready' });
+      await writes;
       await clearDashboards(kvStorage);
     },
   };

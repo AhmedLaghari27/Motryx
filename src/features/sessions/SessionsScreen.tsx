@@ -1,9 +1,10 @@
+import { useMounted } from '@/utils/useMounted';
 import React, { useCallback, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '@/app/routes';
-import { Badge, Card, EmptyState, ErrorState, LoadingState, Screen, Text } from '@/components';
+import { Badge, Card, Chip, EmptyState, ErrorState, LoadingState, Screen, Text } from '@/components';
 import { getDatabase } from '@/data/database/database';
 import { closeInterruptedSessions, listSessions } from '@/data/repositories/sessionRepository';
 import { activeSessionId } from '@/state/recording.store';
@@ -12,20 +13,24 @@ import type { Session } from '@/types/session';
 import { sessionDuration, sessionTitle } from './sessionText';
 
 export function SessionsScreen() {
+  const isMounted = useMounted();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [sessions, setSessions] = useState<Session[] | null>(null);
+  const [includeSimulated, setIncludeSimulated] = useState(false);
   const [failed, setFailed] = useState(false);
 
   const load = useCallback(async () => {
     try {
       const db = await getDatabase();
       await closeInterruptedSessions(db, activeSessionId());
-      setSessions(await listSessions(db));
+      const loaded = await listSessions(db, includeSimulated);
+      if (!isMounted()) return;
+      setSessions(loaded);
       setFailed(false);
     } catch {
-      setFailed(true);
+      if (isMounted()) setFailed(true);
     }
-  }, []);
+  }, [includeSimulated, isMounted]);
 
   useFocusEffect(
     useCallback(() => {
@@ -47,9 +52,12 @@ export function SessionsScreen() {
       </Screen>
     );
   }
+  const simulatorToggle = <Chip label="Include simulator data" selected={includeSimulated} onPress={() => setIncludeSimulated(v => !v)} />;
+
   if (sessions.length === 0) {
     return (
       <Screen>
+        {simulatorToggle}
         <EmptyState
           icon="inbox"
           title="No recorded sessions"
@@ -61,6 +69,7 @@ export function SessionsScreen() {
 
   return (
     <Screen>
+      {simulatorToggle}
       <FlatList
         data={sessions}
         keyExtractor={(s) => s.id}

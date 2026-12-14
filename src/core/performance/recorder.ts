@@ -32,7 +32,7 @@ export function createRunRecorder(save: (r: RunResult) => void, context: () => C
         interpolated: false,
         worstAccuracyM: null,
         minRateHz: null,
-        method: 'gps-v1-1kmh-no-rollout',
+        method: 'gps-v2-raw-1kmh-no-rollout',
       };
       save({ ...active });
     }

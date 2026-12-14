@@ -43,6 +43,8 @@ export class PollingScheduler {
   private readonly interests = new Map<string, { pids: Set<number>; priority: PollPriority }>();
   private states = new Map<number, PidState>();
   private running = false;
+  private generation = 0;
+  private runEpoch = 0;
   private loop: Promise<void> | null = null;
   private wake: (() => void) | null = null;
   private lastSweep = 0;
@@ -68,6 +70,7 @@ export class PollingScheduler {
 
   /** What the car reported as supported. Anything else is never polled. */
   setSupported(pids: Iterable<number>): void {
+    this.generation += 1;
     this.supported = new Set(pids);
     this.states = new Map();
     this.kick();
@@ -105,14 +108,22 @@ export class PollingScheduler {
   start(): void {
     if (this.running) return;
     this.running = true;
-    this.loop = this.run();
+    const epoch = ++this.runEpoch;
+    const previous = this.loop;
+    this.loop = (async () => {
+      await previous;
+      if (this.running && epoch === this.runEpoch) await this.run(epoch);
+    })();
   }
 
   async stop(): Promise<void> {
     this.running = false;
+    this.runEpoch += 1;
+    this.generation += 1;
     this.kick();
-    await this.loop;
-    this.loop = null;
+    const loop = this.loop;
+    await loop;
+    if (this.loop === loop) this.loop = null;
   }
 
   private kick(): void {
@@ -140,8 +151,8 @@ export class PollingScheduler {
     return state;
   }
 
-  private async run(): Promise<void> {
-    while (this.running) {
+  private async run(epoch: number): Promise<void> {
+    while (this.running && epoch === this.runEpoch) {
       const now = this.now();
       if (now - this.lastSweep >= SWEEP_EVERY_MS) {
         this.lastSweep = now;
@@ -176,8 +187,10 @@ export class PollingScheduler {
     const state = this.stateFor(pid);
     const base = baseIntervalMs(pid, priority, this.intervals);
 
+    const generation = this.generation;
     const started = this.now();
     const reply = await client.send(`01${hex2(pid)}`, { timeoutMs: this.timeoutMs });
+    if (!this.running || generation !== this.generation || client !== this.getClient() || !this.getActive().has(pid)) return;
     const finished = this.now();
     const reading = readingFromReply(def, reply, finished);
 

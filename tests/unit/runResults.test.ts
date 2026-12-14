@@ -27,3 +27,7 @@ it('shares status and quality without portraying an invalid partial time as a re
   expect(text).toContain('signal-lost');
   expect(text).toContain('2.0 Hz');
 });
+
+it('keeps historical smoothed GPS runs separate from the raw GPS method', () => {
+ expect(comparable(result(), result({ method: 'gps-v2-raw-1kmh-no-rollout' }))).toBe(false);
+});

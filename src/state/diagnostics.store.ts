@@ -3,6 +3,7 @@ import { busFor } from '@/core/obd/diagnostics/frames';
 import { clearDiagnostics, readDiagnostics, type ClearResult, type DiagnosticReport } from '@/core/obd/diagnostics/session';
 import type { ConnectionManager } from '@/core/obd/adapter/ConnectionManager';
 import { useConnectionStore } from './connection.store';
+import { useVehicleStore } from './vehicle.store';
 import { useHealthStore } from './health.store';
 
 type DiagnosticsStore = {
@@ -43,6 +44,9 @@ export const useDiagnosticsStore = create<DiagnosticsStore>((set, get) => {
       set({ problem: PROBLEMS.PROTOCOL });
       return;
     }
+    const { activeId, vehicles } = useVehicleStore.getState();
+    const vehicle = vehicles.find(v => v.id === activeId);
+    const historyContext = vehicle ? { vehicleId: vehicle.id, vehicleName: vehicle.nickname, simulated: useConnectionStore.getState().target?.simulated === true } : null;
     const mine = ++generation;
     useHealthStore.setState({ codeSave: null });
     set({ busy: kind, problem: null, clearResult: null });
@@ -59,7 +63,7 @@ export const useDiagnosticsStore = create<DiagnosticsStore>((set, get) => {
       if (!result.ok) return await fail(manager, result.error);
       const readAt = Date.now();
       set({ busy: null, report: result.value, readAt });
-      void useHealthStore.getState().recordRead(result.value, readAt); // never throws; reports its own outcome
+      void useHealthStore.getState().recordRead(result.value, readAt, historyContext); // never throws; reports its own outcome
     } catch {
       if (mine === generation) set({ busy: null, problem: PROBLEMS.GENERAL });
     }

@@ -167,3 +167,39 @@ describe('loading', () => {
     expect(state()).toMatchObject({ status: 'idle', vehicleId: null, reads: [], codeSave: null });
   });
 });
+
+it('uses diagnostic context captured before a vehicle switch', async () => {
+ await state().load('v1');
+ useVehicleStore.setState({ activeId: 'v2', vehicles: [{ ...vehicle, id: 'v2', nickname: 'Other' }] });
+ await state().recordRead(report(), 5000, { vehicleId: 'v1', vehicleName: 'Corolla', simulated: true });
+ await state().setIncludeSimulated(true);
+ expect(state().reads[0]).toMatchObject({ vehicleId: 'v1', simulated: true });
+});
+it('does not restore an error after a cleared pending health load', async () => {
+ let reject!: (e: Error) => void;
+ const gate = new Promise<never>((_, r) => { reject = r; });
+ mockDb = { ...mockDb, all: () => gate };
+ const loading = state().load('v1');
+ await Promise.resolve();
+ state().clear();
+ reject(new Error('late failure'));
+ await loading;
+ expect(state().status).toBe('idle');
+ expect(state().includeSimulated).toBe(false);
+});
+
+it('flush waits for an in-flight diagnostic write before data can be erased', async () => {
+ let release!: () => void;
+ const gate = new Promise<void>(resolve => { release = resolve; });
+ const original = mockDb;
+ mockDb = { ...original, transaction: async fn => { await gate; return original.transaction(fn); } };
+ const saving = state().recordRead(report(), 5000);
+ let flushed = false;
+ const flushing = state().flush().then(() => { flushed = true; });
+ await Promise.resolve();
+ expect(flushed).toBe(false);
+ release();
+ await saving;
+ await flushing;
+ expect(flushed).toBe(true);
+});

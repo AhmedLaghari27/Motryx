@@ -60,3 +60,13 @@ describe('Elm327Client', () => {
     expect(await client.send('010C')).toMatchObject({ ok: false, error: 'DISCONNECTED' });
   });
 });
+
+it('does not send another sensor request without a resynchronization prompt', async () => {
+ const writes: string[] = [];
+ const transport = { kind: 'ble' as const, connect: jest.fn(), disconnect: jest.fn(), onDisconnect: () => () => undefined, onData: () => () => undefined, write: async (data: string) => { writes.push(data); } };
+ const client = new Elm327Client(transport, { defaultTimeoutMs: 5, resyncTimeoutMs: 5 });
+ expect(await client.send('010C')).toMatchObject({ error: 'TIMEOUT' });
+ expect(await client.send('0105')).toMatchObject({ error: 'TIMEOUT' });
+ expect(writes).toEqual(['010C\r', '\r']);
+ client.dispose();
+});

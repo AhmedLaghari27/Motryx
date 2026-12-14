@@ -1,3 +1,5 @@
+import { useConnectionStore } from './connection.store';
+import { useDiagnosticsStore } from './diagnostics.store';
 import { usePerformanceStore } from './performance.store';
 import { useRunHistoryStore } from './runHistory.store';
 import { getDatabase } from '@/data/database/database';
@@ -25,6 +27,9 @@ export async function eraseSessions(): Promise<boolean> {
 /** Deletes everything Motryx keeps on this phone, then shows the welcome screens again. */
 export async function eraseEverything(): Promise<boolean> {
   try {
+    useDiagnosticsStore.getState().reset();
+    await useConnectionStore.getState().manager?.disconnect();
+    await useHealthStore.getState().flush();
     await useRecordingStore.getState().stop();
     usePerformanceStore.getState().cancel();
     usePerformanceStore.getState().reset();

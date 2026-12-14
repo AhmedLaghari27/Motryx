@@ -58,6 +58,7 @@ export class Elm327Client {
 
   /** Stops listening and fails anything still waiting. Safe to call more than once. */
   dispose(): void {
+    if (this.closed) return;
     this.closed = true;
     this.unsubscribe();
     this.releaseWaiter();
@@ -93,7 +94,7 @@ export class Elm327Client {
 
   private async execute(command: string, timeoutMs: number): Promise<CommandResult> {
     if (this.closed) return failed('DISCONNECTED');
-    if (this.needsResync) await this.resync();
+    if (this.needsResync && !(await this.resync())) return failed('TIMEOUT');
     if (this.closed) return failed('DISCONNECTED');
 
     this.framer.reset();
@@ -115,16 +116,19 @@ export class Elm327Client {
   }
 
   /** After a timeout: interrupt the adapter and discard whatever it says until it is ready again. */
-  private async resync(): Promise<void> {
+  private async resync(): Promise<boolean> {
     this.needsResync = false;
     const pending = this.awaitOutcome(this.options.resyncTimeoutMs ?? 1000);
     try {
       await this.transport.write('\r');
     } catch {
       this.releaseWaiter();
-      return;
+      this.needsResync = true;
+      return false;
     }
-    await pending;
+    const outcome = await pending;
     this.framer.reset();
+    this.needsResync = outcome.kind !== 'response';
+    return !this.needsResync;
   }
 }

@@ -3,7 +3,7 @@ import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '@/app/routes';
-import { Badge, Button, EmptyState, LoadingState, Screen, Text } from '@/components';
+import { Badge, Button, EmptyState, ErrorState, LoadingState, Screen, Text } from '@/components';
 import { activeLayout, activePage } from '@/core/dashboard/model';
 import { poller } from '@/core/telemetry/instances';
 import { useConnectionStore } from '@/state/connection.store';
@@ -54,6 +54,8 @@ export function CockpitScreen() {
   );
 
   const onLayout = (event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width);
+
+  if (dashboardStatus === 'error') return <Screen><ErrorState title="Could not load layouts" message="Your saved layouts could not be read." actionLabel="Try again" onAction={() => void useDashboardStore.getState().hydrate()} /></Screen>;
 
   if (dashboardStatus === 'loading') {
     return (

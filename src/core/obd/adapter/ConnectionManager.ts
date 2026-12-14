@@ -12,7 +12,6 @@ export type ManagerOptions = {
 
 type Establish = { status: 'ok' } | { status: 'failed'; error: AdapterError } | { status: 'stale' };
 
-const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 const ignore = () => undefined;
 
 /**
@@ -28,6 +27,7 @@ export class ConnectionManager {
   private client: Elm327Client | null = null;
   /** Bumped on every user action or link loss; async work from an older generation is discarded. */
   private generation = 0;
+  private wakeReconnect: (() => void) | null = null;
 
   constructor(transport: Transport, options: ManagerOptions = {}) {
     this.transport = transport;
@@ -69,6 +69,7 @@ export class ConnectionManager {
   }
 
   async disconnect(): Promise<void> {
+    this.wakeReconnect?.();
     this.generation += 1; // cancels connects, initialization and reconnect loops in flight
     this.client?.dispose();
     this.client = null;
@@ -91,20 +92,23 @@ export class ConnectionManager {
       return generation === this.generation ? { status: 'failed', error: mapTransportError(error) } : { status: 'stale' };
     }
     if (generation !== this.generation) {
-      await this.transport.disconnect().catch(ignore);
+      if (this.snapshot.state === 'idle') await this.transport.disconnect().catch(ignore);
       return { status: 'stale' };
     }
 
     this.dispatch({ type: 'TRANSPORT_CONNECTED' });
     const client = new Elm327Client(this.transport);
+    this.client = client; // cancellation must dispose initialization commands too
     const result = await initializeAdapter(client, this.timeouts);
 
     if (generation !== this.generation) {
       client.dispose();
+      if (this.client === client) this.client = null;
       return { status: 'stale' };
     }
     if (!result.ok) {
       client.dispose();
+      if (this.client === client) this.client = null;
       await this.transport.disconnect().catch(ignore);
       return { status: 'failed', error: { code: result.error } };
     }
@@ -130,12 +134,20 @@ export class ConnectionManager {
       this.client = null;
       this.dispatch({ type: 'FAILED', error: { code: 'DISCONNECTED' } });
     }
+    if (state === 'initializing' && attempt > 0) {
+      this.client?.dispose();
+      this.client = null;
+    }
     // During a reconnect cycle the loop itself handles failed attempts.
   }
 
   private async reconnect(target: AdapterTarget, generation: number): Promise<void> {
     for (let i = 0; i < this.backoffMs.length; i++) {
-      await sleep(this.backoffMs[i] ?? 0);
+      await new Promise<void>((resolve) => {
+        const finish = () => { clearTimeout(timer); this.wakeReconnect = null; resolve(); };
+        const timer = setTimeout(finish, this.backoffMs[i] ?? 0);
+        this.wakeReconnect = finish;
+      });
       if (generation !== this.generation) return;
 
       this.dispatch({ type: 'RECONNECT_ATTEMPT', attempt: i + 1 });

@@ -7,7 +7,7 @@ import { VALUE_TONE } from '@/components/ReadingTile';
 import { useTheme } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/tokens';
 import type { Reading } from '@/types/telemetry';
-import { describeReading, toDisplayReading } from '@/utils/readingDisplay';
+import { describeReading, readingMetadata, toDisplayReading } from '@/utils/readingDisplay';
 import type { UnitSystem } from '@/utils/units';
 import type { CatalogItem } from './catalog';
 
@@ -55,8 +55,9 @@ export const SensorRow = React.memo(function SensorRow({
         <View style={styles.text}>
           <Text numberOfLines={2}>{sensor.label}</Text>
           <Text variant="caption" tone={reading.status === 'error' ? 'error' : 'secondary'} numberOfLines={2}>
-            {detail}
+            {view.statusLabel} · {detail}
           </Text>
+          <Text variant="caption" tone="secondary">{readingMetadata(reading, now)}</Text>
         </View>
         <View style={styles.value}>
           <Text variant="title" numeric tone={waiting ? 'secondary' : VALUE_TONE[reading.status]}>

@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { useFocusEffect, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '@/app/routes';
-import { Badge, Button, Card, EmptyState, LoadingState, Screen, Text } from '@/components';
+import { Badge, Button, Card, EmptyState, ErrorState, LoadingState, Screen, Text } from '@/components';
 import { kindLabel, type DueItem } from '@/core/health/maintenance';
 import type { MaintenanceRecord } from '@/core/health/types';
 import { useHealthStore } from '@/state/health.store';
@@ -35,6 +35,8 @@ export function MaintenanceScreen() {
       void load(vehicleId);
     }, [vehicleId, load]),
   );
+
+  if (status === 'error') return <Screen><ErrorState title="Could not load maintenance" message="Try reading the saved records again." actionLabel="Try again" onAction={() => void load(vehicleId)} /></Screen>;
 
   if (status !== 'ready') {
     return (

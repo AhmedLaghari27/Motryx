@@ -24,7 +24,7 @@ import { useGpsStore } from '@/state/gps.store';
 import { usePreferencesStore } from '@/state/preferences.store';
 import { spacing } from '@/theme/tokens';
 import { useNow } from '@/utils/useNow';
-import { describeReading, toDisplayReading } from '@/utils/readingDisplay';
+import { describeReading, readingMetadata, toDisplayReading } from '@/utils/readingDisplay';
 import { convertSpeed, formatNumber } from '@/utils/units';
 
 const OWNER = 'gps-screen';
@@ -101,7 +101,7 @@ export function GpsBody() {
   const { reading, waiting } = speedView(snapshot);
   const shown = toDisplayReading(reading, unitSystem);
   const view = describeReading(shown, now, 0);
-  const max = convertSpeed(snapshot.maxSpeedKmh, unitSystem);
+  const max = snapshot.maxSpeedKmh === null ? null : convertSpeed(snapshot.maxSpeedKmh, unitSystem);
   const tone = VALUE_TONE[reading.status];
 
   return (
@@ -126,12 +126,13 @@ export function GpsBody() {
             <Text variant="hero" numeric tone={tone} numberOfLines={1} adjustsFontSizeToFit>
               {waiting ? '—' : view.valueText}
             </Text>
-            {view.unitText && !waiting ? <Text tone="secondary">{view.unitText}</Text> : null}
+            {view.unitText ? <Text tone="secondary">{view.unitText}</Text> : null}
           </View>
-          {waiting ? null : <ReadingStatusPill status={reading.status} label={view.statusLabel} />}
+          <ReadingStatusPill status={reading.status} label={view.statusLabel} />
           <Text variant="caption" tone={reading.status === 'error' ? 'error' : 'secondary'}>
-            {waiting ?? view.detail ?? reading.source}
+            {waiting ?? view.detail ?? ''}
           </Text>
+      <Text variant="caption" tone="secondary">{readingMetadata(reading, now)}</Text>
         </View>
       </Card>
 
@@ -160,9 +161,9 @@ export function GpsBody() {
         </Text>
         <View style={styles.valueRow}>
           <Text variant="headline" numeric>
-            {snapshot.samples > 0 ? formatNumber(max.value, 0) : '—'}
+            {max ? formatNumber(max.value, 0) : '—'}
           </Text>
-          <Text tone="secondary">{max.unit}</Text>
+          <Text tone="secondary">{max?.unit ?? (unitSystem === 'imperial' ? 'mph' : 'km/h')}</Text>
         </View>
         <Text variant="caption" tone="secondary">
           Highest trusted GPS speed since the trip was reset.

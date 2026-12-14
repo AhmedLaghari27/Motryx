@@ -4,7 +4,7 @@ import type { SqlDatabase, SqlParam } from '../database/types';
 // ---- fault code history -----------------------------------------------------------------------
 
 export async function saveDiagnosticRead(db: SqlDatabase, read: DiagnosticRead): Promise<void> {
-  await db.transaction(async () => {
+  await db.transaction(async (db) => {
     await db.run(
       `INSERT INTO diagnostic_reads (id, vehicle_id, vehicle_name, read_at, simulated, stored_ok, pending_ok, permanent_ok)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -74,7 +74,7 @@ export async function listDiagnosticReads(
 }
 
 export async function deleteDiagnosticHistory(db: SqlDatabase, vehicleId: string): Promise<void> {
-  await db.transaction(async () => {
+  await db.transaction(async (db) => {
     await db.run('DELETE FROM dtc_findings WHERE read_id IN (SELECT id FROM diagnostic_reads WHERE vehicle_id = ?)', [vehicleId]);
     await db.run('DELETE FROM diagnostic_reads WHERE vehicle_id = ?', [vehicleId]);
   });

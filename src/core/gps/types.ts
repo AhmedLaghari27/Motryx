@@ -28,7 +28,7 @@ export type GpsSnapshot = {
   fixAt: number | null;
   /** Timestamp of the accepted sensor fix, for performance timing. */
   sampleAt?: number | null;
-  maxSpeedKmh: number;
+  maxSpeedKmh: number | null;
   distanceM: number;
   quality: GpsQuality;
   accuracyM: number | null;

@@ -116,3 +116,14 @@ describe('ConnectionManager', () => {
     expect(sim.isConnected).toBe(false);
   });
 });
+
+it('cancels initialization immediately rather than waiting for the command timeout', async () => {
+ const { manager, sim } = setup({ scenario: 'silent' });
+ const connecting = manager.connect(target);
+ await waitForState(manager, 'initializing');
+ await wait(1); // let ATZ enter the transport, then cancel its pending response
+ await manager.disconnect();
+ await connecting;
+ expect(sim.commands.filter(c => c === 'ATZ')).toHaveLength(1);
+ expect(manager.getSnapshot().state).toBe('idle');
+});

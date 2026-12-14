@@ -1,3 +1,4 @@
+import { useMounted } from '@/utils/useMounted';
 import React, { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useFocusEffect, useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
@@ -16,6 +17,7 @@ import { endText, sessionDuration, sessionTitle } from './sessionText';
 type Loaded = { session: Session; stats: SensorStats[] };
 
 export function SessionDetailScreen() {
+  const isMounted = useMounted();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { sessionId } = useRoute<RouteProp<RootStackParamList, 'SessionDetail'>>().params;
   const system = usePreferencesStore((s) => s.prefs.unitSystem);
@@ -26,11 +28,12 @@ export function SessionDetailScreen() {
     try {
       const db = await getDatabase();
       const session = await getSession(db, sessionId);
-      setData(session ? { session, stats: await getSessionStats(db, sessionId) } : 'failed');
+      const loaded = session ? { session, stats: await getSessionStats(db, sessionId) } : 'failed' as const;
+      if (isMounted()) setData(loaded);
     } catch {
-      setData('failed');
+      if (isMounted()) setData('failed');
     }
-  }, [sessionId]);
+  }, [sessionId, isMounted]);
 
   useFocusEffect(
     useCallback(() => {
@@ -41,9 +44,9 @@ export function SessionDetailScreen() {
   const remove = async () => {
     try {
       await deleteSession(await getDatabase(), sessionId);
-      navigation.goBack();
+      if (isMounted()) navigation.goBack();
     } catch {
-      setConfirming(false);
+      if (isMounted()) setConfirming(false);
     }
   };
 

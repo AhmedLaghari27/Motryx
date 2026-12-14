@@ -6,7 +6,7 @@ import { statusColor } from '@/theme/statusColor';
 import { useTheme } from '@/theme/ThemeProvider';
 import { radius, spacing } from '@/theme/tokens';
 import type { Reading, ReadingStatus } from '@/types/telemetry';
-import { describeReading } from '@/utils/readingDisplay';
+import { describeReading, readingMetadata } from '@/utils/readingDisplay';
 import { ReadingStatusPill } from './ReadingStatusPill';
 import { Skeleton } from './Skeleton';
 import { Text, type TextTone } from './Text';
@@ -82,7 +82,7 @@ export const ReadingTile = React.memo(function ReadingTile({
         style,
       ]}
     >
-      <Text variant="label" tone="secondary" numberOfLines={1}>
+      <Text variant="label" tone="secondary">
         {label}
       </Text>
 
@@ -98,7 +98,7 @@ export const ReadingTile = React.memo(function ReadingTile({
             {view.valueText}
           </Text>
         )}
-        {view.unitText && !waiting ? (
+        {view.unitText ? (
           <Text variant="unit" tone="secondary">
             {view.unitText}
           </Text>
@@ -107,10 +107,11 @@ export const ReadingTile = React.memo(function ReadingTile({
 
       {display === 'bar' ? <Bar fill={drawnFill} color={color} track={colors.border} rangeText={rangeText} /> : null}
 
-      {waiting ? null : <ReadingStatusPill status={reading.status} label={view.statusLabel} />}
-      <Text variant="caption" tone={reading.status === 'error' ? 'error' : 'secondary'} numberOfLines={2}>
-        {waiting ?? view.detail ?? reading.source}
+      <ReadingStatusPill status={reading.status} label={view.statusLabel} />
+      <Text variant="caption" tone={reading.status === 'error' ? 'error' : 'secondary'} >
+        {waiting ?? view.detail ?? ''}
       </Text>
+      <Text variant="caption" tone="secondary">{readingMetadata(reading, now)}</Text>
       {note && !waiting ? (
         <Text variant="caption" tone="warn">
           {note}

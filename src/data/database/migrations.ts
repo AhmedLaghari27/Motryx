@@ -129,7 +129,7 @@ export async function runMigrations(
   }
 
   for (const migration of migrations.filter((m) => m.version > current)) {
-    await db.transaction(async () => {
+    await db.transaction(async (db) => {
       for (const statement of migration.statements) await db.exec(statement);
       await db.exec(`PRAGMA user_version = ${migration.version}`);
     });

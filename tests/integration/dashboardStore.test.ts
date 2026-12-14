@@ -6,9 +6,10 @@ import { testId } from '../helpers/dashboard';
 
 const mockMem = new Map<string, string>();
 let mockFailWrites = false;
+let mockFailReads = false;
 jest.mock('@/data/kvStorage', () => ({
   kvStorage: {
-    getItem: async (k: string) => mockMem.get(k) ?? null,
+    getItem: async (k: string) => { if (mockFailReads) throw new Error('read failed'); return mockMem.get(k) ?? null; },
     setItem: async (k: string, v: string) => {
       if (mockFailWrites) throw new Error('disk full');
       mockMem.set(k, v);
@@ -25,6 +26,7 @@ const ids = () => selectActiveSensorIds(useDashboardStore.getState());
 beforeEach(() => {
   mockMem.clear();
   mockFailWrites = false;
+  mockFailReads = false;
   useDashboardStore.setState({ status: 'loading', state: initialState(testId), notice: null, saveFailed: false });
   usePreferencesStore.setState({ prefs: DEFAULT_PREFERENCES });
 });
@@ -154,4 +156,25 @@ describe('editing', () => {
     expect(ids()).toEqual([]);
     expect(mockMem.has(KEY)).toBe(false);
   });
+});
+
+it('does not overwrite saved layouts on a transient read failure', async () => {
+ const original = JSON.stringify(initialState(testId, [newTile('engine.rpm')]));
+ mockMem.set(KEY, original);
+ mockFailReads = true;
+ await useDashboardStore.getState().hydrate();
+ expect(useDashboardStore.getState().status).toBe('error');
+ expect(mockMem.get(KEY)).toBe(original);
+ mockFailReads = false;
+ await useDashboardStore.getState().hydrate();
+ expect(ids()).toEqual(['engine.rpm']);
+ await settle();
+});
+it('reset waits for queued saves so erased layouts cannot return', async () => {
+ await useDashboardStore.getState().hydrate();
+ useDashboardStore.getState().toggleSensor('engine.rpm');
+ useDashboardStore.getState().addLayout('Track');
+ await useDashboardStore.getState().reset();
+ await settle();
+ expect(mockMem.has(KEY)).toBe(false);
 });

@@ -29,7 +29,7 @@ async function createTestDb(): Promise<SqlDatabase> {
     return rows;
   };
 
-  return {
+  const db: SqlDatabase = {
     exec: async (sql) => {
       raw.exec(sql);
     },
@@ -39,10 +39,10 @@ async function createTestDb(): Promise<SqlDatabase> {
     },
     all: async <T>(sql: string, params: SqlParam[] = []) => query<T>(sql, params),
     first: async <T>(sql: string, params: SqlParam[] = []) => query<T>(sql, params)[0] ?? null,
-    transaction: async <T>(fn: () => Promise<T>) => {
+    transaction: async <T>(fn: (db: SqlDatabase) => Promise<T>) => {
       raw.exec('BEGIN');
       try {
-        const result = await fn();
+        const result = await fn(db);
         raw.exec('COMMIT');
         return result;
       } catch (error) {
@@ -51,6 +51,7 @@ async function createTestDb(): Promise<SqlDatabase> {
       }
     },
   };
+  return db;
 }
 
 const fields = (nickname: string, over: Partial<VehicleFields> = {}): VehicleFields => ({

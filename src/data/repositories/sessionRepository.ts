@@ -42,7 +42,7 @@ const ROWS_PER_INSERT = 150; // 4 values each, well under SQLite's variable limi
 /** Writes a batch of samples and the session's running count in one transaction. */
 export async function appendSamples(db: SqlDatabase, sessionId: string, samples: readonly Sample[]): Promise<void> {
   if (samples.length === 0) return;
-  await db.transaction(async () => {
+  await db.transaction(async (db) => {
     for (let i = 0; i < samples.length; i += ROWS_PER_INSERT) {
       const chunk = samples.slice(i, i + ROWS_PER_INSERT);
       const params: SqlParam[] = chunk.flatMap((x) => [sessionId, x.sensorId, x.t, x.value]);
@@ -74,8 +74,8 @@ export async function closeInterruptedSessions(db: SqlDatabase, exceptId: string
 }
 
 /** Newest first. */
-export async function listSessions(db: SqlDatabase): Promise<Session[]> {
-  const rows = await db.all<Row>(`SELECT ${COLUMNS} FROM sessions ORDER BY started_at DESC, id DESC`);
+export async function listSessions(db: SqlDatabase, includeSimulated = false): Promise<Session[]> {
+  const rows = await db.all<Row>(`SELECT ${COLUMNS} FROM sessions ${includeSimulated ? '' : 'WHERE simulated = 0'} ORDER BY started_at DESC, id DESC`);
   return rows.map(toSession);
 }
 
@@ -94,14 +94,14 @@ export async function getSessionStats(db: SqlDatabase, id: string): Promise<Sens
 }
 
 export async function deleteSession(db: SqlDatabase, id: string): Promise<void> {
-  await db.transaction(async () => {
+  await db.transaction(async (db) => {
     await db.run('DELETE FROM samples WHERE session_id = ?', [id]);
     await db.run('DELETE FROM sessions WHERE id = ?', [id]);
   });
 }
 
 export async function deleteAllSessions(db: SqlDatabase): Promise<void> {
-  await db.transaction(async () => {
+  await db.transaction(async (db) => {
     await db.run('DELETE FROM samples');
     await db.run('DELETE FROM sessions');
   });

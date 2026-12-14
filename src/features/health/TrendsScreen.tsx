@@ -2,7 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useFocusEffect, useRoute, type RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '@/app/routes';
-import { Card, Chip, EmptyState, LoadingState, Screen, Text } from '@/components';
+import { Card, Chip, EmptyState, ErrorState, LoadingState, Screen, Text } from '@/components';
 import { TREND_NOTE, trendLine } from '@/core/health/report';
 import { useHealthStore } from '@/state/health.store';
 import { spacing } from '@/theme/tokens';
@@ -22,6 +22,8 @@ export function TrendsScreen() {
       void load(vehicleId);
     }, [vehicleId, load]),
   );
+
+  if (status === 'error') return <Screen><ErrorState title="Could not load trends" message="Try reading the saved sessions again." actionLabel="Try again" onAction={() => void load(vehicleId)} /></Screen>;
 
   if (status !== 'ready') {
     return (

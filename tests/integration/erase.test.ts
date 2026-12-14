@@ -23,7 +23,14 @@ describe('data deletion', () => {
 
   it('erasing everything empties every table', async () => {
     const db = await seed();
+    await db.run("INSERT INTO performance_runs VALUES ('run', 1, '{}')");
+    await db.run("INSERT INTO diagnostic_reads (id, vehicle_id, read_at) VALUES ('read', 'v1', 1)");
+    await db.run("INSERT INTO dtc_findings VALUES ('read', 'P0301', 'stored')");
+    await db.run("INSERT INTO maintenance_records (id, vehicle_id, kind, title, done_on, created_at) VALUES ('m', 'v1', 'oil', 'Oil', '2026-01-01', 1)");
     await eraseAllRows(db);
+    for (const table of ['performance_runs', 'diagnostic_reads', 'dtc_findings', 'maintenance_records']) {
+      expect(await db.first(`SELECT 1 FROM ${table}`)).toBeNull();
+    }
     expect(await listSessions(db)).toHaveLength(0);
     expect(await listVehicles(db)).toHaveLength(0);
     expect(await db.first('SELECT 1 AS n FROM samples')).toBeNull();

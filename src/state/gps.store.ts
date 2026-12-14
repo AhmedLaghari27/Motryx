@@ -55,9 +55,11 @@ export function createGpsStore({ source, now, tickMs = 500 }: Deps) {
             },
             (error) => {
               if (mine !== session) return;
+              session += 1;
               stopTimer();
               source.stop();
-              set({ status: 'error', problem: error.code });
+              tracker.clear();
+              set({ status: 'error', problem: error.code, snapshot: tracker.snapshot(now()) });
             },
           );
           if (mine !== session) return; // stopped while starting
