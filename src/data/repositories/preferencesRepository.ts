@@ -14,6 +14,8 @@ const schema = z.object({
   wide: z.array(z.string()).default([]),
   // How often the car is asked for values. Added in build 10.
   pollSpeed: z.enum(['gentle', 'normal', 'fast']).default('normal'),
+  // Whether each reading of fault codes is kept for history. Added in build 16; on unless turned off.
+  keepCodeHistory: z.boolean().default(true),
   // Added in build 4b. The default keeps preferences saved by earlier builds valid.
   // "kind" was added in build 11; adapters saved before that were all BLE.
   lastAdapter: z
@@ -24,7 +26,7 @@ const schema = z.object({
 
 export type Preferences = z.infer<typeof schema>;
 
-export const DEFAULT_PREFERENCES: Preferences = { version: 1, unitSystem: 'metric', favorites: [], dashboard: [], lastAdapter: null, wide: [], pollSpeed: 'normal' };
+export const DEFAULT_PREFERENCES: Preferences = { version: 1, unitSystem: 'metric', favorites: [], dashboard: [], lastAdapter: null, wide: [], pollSpeed: 'normal', keepCodeHistory: true };
 
 /** Missing, unreadable or invalid data gives the defaults, never a crash. */
 export async function loadPreferences(storage: KeyValueStorage): Promise<Preferences> {

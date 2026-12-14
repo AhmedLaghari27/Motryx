@@ -23,12 +23,20 @@ export const PRIVACY_ITEMS: readonly PrivacyItem[] = [
     body: 'Your saved layouts, pages, gauge styles and ranges are stored on this phone only. They hold sensor names and display choices, no readings.',
   },
   {
+    title: 'Maintenance records',
+    body: 'Only what you type: the work, date, odometer, notes and reminders. Motryx never reads the odometer from the car. Records stay on this phone and are deleted with the vehicle.',
+  },
+  {
+    title: 'Sharing a report',
+    body: 'Sharing a report or CSV hands the text to the app you choose. Motryx itself uploads nothing, and what happens next depends on that app.',
+  },
+  {
     title: 'Performance history',
     body: 'Arming a test saves a local checkpoint. Completed, cancelled and invalid runs remain in history, including interruptions. You can delete individual runs in Run history.',
   },
   {
     title: 'Fault codes',
-    body: 'Codes are read from your car and shown on screen. They are not saved by Motryx, and are never cleared unless you confirm it.',
+    body: 'Codes are read from your car and shown on screen, and never cleared unless you confirm it. Each reading is also kept on this phone, with its date and the vehicle, so Vehicle health can show which codes come back. Nothing is uploaded. You can turn this off in Settings or delete a vehicle\'s history in Vehicle health.',
   },
   {
     title: 'Deleting your data',

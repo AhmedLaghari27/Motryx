@@ -11,6 +11,10 @@ import { GarageScreen } from '@/features/garage/GarageScreen';
 import { VehicleFormScreen } from '@/features/garage/VehicleFormScreen';
 import { LiveDataScreen } from '@/features/live-data/LiveDataScreen';
 import { OnboardingScreen } from '@/features/onboarding/OnboardingScreen';
+import { HealthScreen } from '@/features/health/HealthScreen';
+import { MaintenanceFormScreen } from '@/features/health/MaintenanceFormScreen';
+import { MaintenanceScreen } from '@/features/health/MaintenanceScreen';
+import { TrendsScreen } from '@/features/health/TrendsScreen';
 import { SessionDetailScreen } from '@/features/sessions/SessionDetailScreen';
 import { SessionsScreen } from '@/features/sessions/SessionsScreen';
 import { AdapterHelpScreen } from '@/features/settings/AdapterHelpScreen';
@@ -107,6 +111,14 @@ export function RootNavigator() {
           <Stack.Screen name="Privacy" component={PrivacyScreen} />
           <Stack.Screen name="Sessions" component={SessionsScreen} options={{ title: 'Recorded sessions' }} />
           <Stack.Screen name="SessionDetail" component={SessionDetailScreen} options={{ title: 'Session' }} />
+          <Stack.Screen name="Health" component={HealthScreen} options={{ title: 'Vehicle health' }} />
+          <Stack.Screen name="Trends" component={TrendsScreen} options={{ title: 'Sensor trends' }} />
+          <Stack.Screen name="Maintenance" component={MaintenanceScreen} options={{ title: 'Maintenance' }} />
+          <Stack.Screen
+            name="MaintenanceForm"
+            component={MaintenanceFormScreen}
+            options={({ route }) => ({ title: route.params.recordId ? 'Edit record' : 'Add record' })}
+          />
           <Stack.Screen
             name="VehicleForm"
             component={VehicleFormScreen}

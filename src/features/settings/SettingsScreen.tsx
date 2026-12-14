@@ -20,6 +20,8 @@ export function SettingsScreen() {
   const setUnitSystem = usePreferencesStore((s) => s.setUnitSystem);
   const pollSpeed = usePreferencesStore((s) => s.prefs.pollSpeed);
   const setPollSpeed = usePreferencesStore((s) => s.setPollSpeed);
+  const keepCodeHistory = usePreferencesStore((s) => s.prefs.keepCodeHistory);
+  const setKeepCodeHistory = usePreferencesStore((s) => s.setKeepCodeHistory);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   return (
@@ -77,6 +79,29 @@ export function SettingsScreen() {
               style={styles.flex}
             />
           ))}
+        </View>
+      </Card>
+
+      <Text variant="title">Fault code history</Text>
+      <Card>
+        <Text tone="secondary">
+          {keepCodeHistory
+            ? 'Each time you read fault codes, Motryx keeps the codes, the date and the vehicle on this phone, so you can see which ones come back. Turning this off does not delete what is already saved.'
+            : 'Readings are shown but not kept. Nothing new is added to the history. What is already saved stays until you delete it from the vehicle health screen.'}
+        </Text>
+        <View style={styles.row}>
+          <Button
+            label="Keep history"
+            variant={keepCodeHistory ? 'primary' : 'secondary'}
+            onPress={() => setKeepCodeHistory(true)}
+            style={styles.flex}
+          />
+          <Button
+            label="Do not keep"
+            variant={keepCodeHistory ? 'secondary' : 'primary'}
+            onPress={() => setKeepCodeHistory(false)}
+            style={styles.flex}
+          />
         </View>
       </Card>
 

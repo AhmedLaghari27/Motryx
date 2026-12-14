@@ -41,6 +41,8 @@ describe('DiagnosticsScreen', () => {
     await act(async () => useDiagnosticsStore.getState().read());
     expect(screen.getByText('P0301')).toBeTruthy();
     expect(screen.getByText('Check-engine light: On')).toBeTruthy();
+    // No vehicle in the garage, so the reading cannot be kept, and the screen says so.
+    expect(screen.getByText('Add a vehicle in Garage to keep a fault code history.')).toBeTruthy();
 
     await fireEvent.press(screen.getByText('Clear codes…'));
     await fireEvent.press(screen.getByLabelText('Hold to clear codes')); // a tap does nothing

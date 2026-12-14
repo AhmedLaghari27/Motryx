@@ -23,11 +23,11 @@ it.each([1, 2])(
   'migrates version %i without losing existing settings, then is idempotent',
   async (version) => {
     const db = await createMigratedDb();
-    await db.exec("DROP TABLE performance_runs; INSERT INTO settings VALUES ('test', 'keep');");
+    await db.exec("DROP TABLE dtc_findings; DROP TABLE diagnostic_reads; DROP TABLE maintenance_records; DROP TABLE performance_runs; INSERT INTO settings VALUES ('test', 'keep');");
     if (version === 1) await db.exec('DROP TABLE samples; DROP TABLE sessions;');
     await db.exec(`PRAGMA user_version = ${version}`);
-    expect(await runMigrations(db)).toBe(3);
-    expect(await runMigrations(db)).toBe(3);
+    expect(await runMigrations(db)).toBe(4);
+    expect(await runMigrations(db)).toBe(4);
     expect(await db.first('SELECT value FROM settings WHERE key = ?', ['test'])).toEqual({
       value: 'keep',
     });

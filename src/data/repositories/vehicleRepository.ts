@@ -86,6 +86,10 @@ export async function updateVehicle(
 
 export async function deleteVehicle(db: SqlDatabase, id: string): Promise<void> {
   await db.transaction(async () => {
+    // Health data belongs to the vehicle and goes with it. Recorded sessions are kept, as before.
+    await db.run('DELETE FROM dtc_findings WHERE read_id IN (SELECT id FROM diagnostic_reads WHERE vehicle_id = ?)', [id]);
+    await db.run('DELETE FROM diagnostic_reads WHERE vehicle_id = ?', [id]);
+    await db.run('DELETE FROM maintenance_records WHERE vehicle_id = ?', [id]);
     await db.run('DELETE FROM vehicles WHERE id = ?', [id]);
     await ensureActive(db); // hands "active" to the next vehicle if the active one was deleted
   });

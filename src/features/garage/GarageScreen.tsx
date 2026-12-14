@@ -68,6 +68,7 @@ export function GarageScreen() {
             vehicle={item}
             active={item.id === activeId}
             onEdit={() => navigation.navigate('VehicleForm', { vehicleId: item.id })}
+            onHealth={() => navigation.navigate('Health', { vehicleId: item.id })}
             onMakeActive={() => {
               tapHaptic();
               void setActive(item.id);

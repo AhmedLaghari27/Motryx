@@ -9,6 +9,7 @@ import type { Dtc } from '@/core/obd/diagnostics/dtc';
 import type { Answer, ClearResult, DiagnosticReport } from '@/core/obd/diagnostics/session';
 import { useConnectionStore } from '@/state/connection.store';
 import { useDiagnosticsStore } from '@/state/diagnostics.store';
+import { useHealthStore, type CodeSave } from '@/state/health.store';
 import { usePreferencesStore } from '@/state/preferences.store';
 import { spacing } from '@/theme/tokens';
 import { convertForDisplay, formatNumber } from '@/utils/units';
@@ -84,6 +85,25 @@ export function DiagnosticsScreen() {
   );
 }
 
+const HISTORY_TEXT: Record<Exclude<CodeSave, null>, { text: string; warn: boolean }> = {
+  saved: { text: "Saved to this vehicle's fault code history.", warn: false },
+  failed: { text: 'Could not save this reading to the history.', warn: true },
+  off: { text: 'Fault code history is off in Settings, so this reading was not kept.', warn: false },
+  'no-vehicle': { text: 'Add a vehicle in Garage to keep a fault code history.', warn: false },
+};
+
+/** Says whether this reading was kept, so nothing is saved without the person being able to see it. */
+function HistoryNote() {
+  const codeSave = useHealthStore((s) => s.codeSave);
+  if (!codeSave) return null;
+  const { text, warn } = HISTORY_TEXT[codeSave];
+  return (
+    <Text variant="caption" tone={warn ? 'warn' : 'secondary'}>
+      {text}
+    </Text>
+  );
+}
+
 function Report({ report, readAt }: { report: DiagnosticReport; readAt: number }) {
   const [tab, setTab] = useState<Tab>('stored');
   const system = usePreferencesStore((s) => s.prefs.unitSystem);
@@ -108,6 +128,7 @@ function Report({ report, readAt }: { report: DiagnosticReport; readAt: number }
         <Text variant="caption" tone="secondary">
           Read at {new Date(readAt).toLocaleTimeString()}
         </Text>
+        <HistoryNote />
       </Card>
 
       <View style={styles.chips}>

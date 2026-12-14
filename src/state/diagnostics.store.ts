@@ -3,6 +3,7 @@ import { busFor } from '@/core/obd/diagnostics/frames';
 import { clearDiagnostics, readDiagnostics, type ClearResult, type DiagnosticReport } from '@/core/obd/diagnostics/session';
 import type { ConnectionManager } from '@/core/obd/adapter/ConnectionManager';
 import { useConnectionStore } from './connection.store';
+import { useHealthStore } from './health.store';
 
 type DiagnosticsStore = {
   busy: 'reading' | 'clearing' | null;
@@ -43,6 +44,7 @@ export const useDiagnosticsStore = create<DiagnosticsStore>((set, get) => {
       return;
     }
     const mine = ++generation;
+    useHealthStore.setState({ codeSave: null });
     set({ busy: kind, problem: null, clearResult: null });
     try {
       if (kind === 'clearing') {
@@ -55,7 +57,9 @@ export const useDiagnosticsStore = create<DiagnosticsStore>((set, get) => {
       const result = await readDiagnostics(client, bus);
       if (mine !== generation) return;
       if (!result.ok) return await fail(manager, result.error);
-      set({ busy: null, report: result.value, readAt: Date.now() });
+      const readAt = Date.now();
+      set({ busy: null, report: result.value, readAt });
+      void useHealthStore.getState().recordRead(result.value, readAt); // never throws; reports its own outcome
     } catch {
       if (mine === generation) set({ busy: null, problem: PROBLEMS.GENERAL });
     }

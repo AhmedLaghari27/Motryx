@@ -100,3 +100,17 @@ describe('cockpit width preference', () => {
     expect(await loadPreferences(memory({ [KEY]: old }))).toMatchObject({ dashboard: ['engine.rpm'], wide: [] });
   });
 });
+
+describe('fault code history preference', () => {
+  it('is on by default, including for preferences saved before build 16', async () => {
+    expect(DEFAULT_PREFERENCES.keepCodeHistory).toBe(true);
+    const old = '{"version":1,"unitSystem":"metric","favorites":[],"dashboard":[],"lastAdapter":null}';
+    expect((await loadPreferences(memory({ [KEY]: old }))).keepCodeHistory).toBe(true);
+  });
+
+  it('keeps an explicit off', async () => {
+    const storage = memory();
+    await savePreferences(storage, { ...DEFAULT_PREFERENCES, keepCodeHistory: false });
+    expect((await loadPreferences(storage)).keepCodeHistory).toBe(false);
+  });
+});

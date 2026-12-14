@@ -71,7 +71,7 @@ export function VehicleFormScreen({ navigation, route }: Props) {
   const confirmDelete = () => {
     if (!existing) return;
     warningHaptic();
-    Alert.alert('Delete this vehicle?', 'It will be removed from this phone. This cannot be undone.', [
+    Alert.alert('Delete this vehicle?', 'It will be removed from this phone, along with its fault code history and maintenance records. Recorded sessions are kept. This cannot be undone.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',

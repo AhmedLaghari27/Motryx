@@ -69,8 +69,8 @@ describe('vehicle repository (real SQL)', () => {
   });
 
   it('migrates a new database to the latest version and is safe to run again', async () => {
-    expect((await db.first<{ user_version: number }>('PRAGMA user_version'))?.user_version).toBe(3);
-    await expect(runMigrations(db)).resolves.toBe(3);
+    expect((await db.first<{ user_version: number }>('PRAGMA user_version'))?.user_version).toBe(4);
+    await expect(runMigrations(db)).resolves.toBe(4);
   });
 
   it('starts empty with no active vehicle', async () => {
