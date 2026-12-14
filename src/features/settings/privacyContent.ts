@@ -12,7 +12,7 @@ export const PRIVACY_ITEMS: readonly PrivacyItem[] = [
   },
   {
     title: 'Location',
-    body: 'Used by GPS Speed and performance tests while open. Motryx never tracks you in the background. Performance history saves time, distance, vehicle, date and GPS quality, but not coordinates or route traces.',
+    body: 'Used by GPS Speed, Drive when GPS speed is selected, and performance tests while open. Motryx never tracks you in the background. Performance history saves time, distance, vehicle, date and GPS quality, but not coordinates or route traces.',
   },
   {
     title: 'What a recording holds',

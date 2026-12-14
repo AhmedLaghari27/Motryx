@@ -1,5 +1,6 @@
+import { DriveScreen } from '@/features/drive/DriveScreen';
 import React, { useCallback, useMemo, useState } from 'react';
-import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { Modal, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '@/app/routes';
@@ -23,6 +24,24 @@ const OWNER = 'cockpit';
 const GAP = spacing.md;
 
 export function CockpitScreen() {
+  const [drive, setDrive] = useState(false);
+  const exitDrive = useCallback(() => setDrive(false), []);
+  const openDrive = useCallback(() => setDrive(true), []);
+  return drive ? (
+    <Modal
+      visible
+      presentationStyle="fullScreen"
+      supportedOrientations={['portrait', 'landscape']}
+      onRequestClose={exitDrive}
+    >
+      <DriveScreen onExit={exitDrive} />
+    </Modal>
+  ) : (
+    <CockpitDashboard onDrive={openDrive} />
+  );
+}
+
+function CockpitDashboard({ onDrive }: { onDrive: () => void }) {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const connected = useConnectionStore((s) => s.state === 'connected');
   const simulated = useConnectionStore((s) => s.target?.simulated === true);
@@ -48,14 +67,28 @@ export function CockpitScreen() {
   // Cockpit sensors get priority, and are asked for only while this tab is open.
   useFocusEffect(
     useCallback(() => {
-      poller.setInterest(OWNER, tiles.map((t) => t.sensor.pid), 'foreground');
+      poller.setInterest(
+        OWNER,
+        tiles.map((t) => t.sensor.pid),
+        'foreground',
+      );
       return () => poller.clearInterest(OWNER);
     }, [tiles]),
   );
 
   const onLayout = (event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width);
 
-  if (dashboardStatus === 'error') return <Screen><ErrorState title="Could not load layouts" message="Your saved layouts could not be read." actionLabel="Try again" onAction={() => void useDashboardStore.getState().hydrate()} /></Screen>;
+  if (dashboardStatus === 'error')
+    return (
+      <Screen>
+        <ErrorState
+          title="Could not load layouts"
+          message="Your saved layouts could not be read."
+          actionLabel="Try again"
+          onAction={() => void useDashboardStore.getState().hydrate()}
+        />
+      </Screen>
+    );
 
   if (dashboardStatus === 'loading') {
     return (
@@ -69,6 +102,7 @@ export function CockpitScreen() {
     const others = activeLayout(dashboard).pages.length > 1 || dashboard.layouts.length > 1;
     return (
       <Screen scroll>
+        <Button label="Open Drive" onPress={onDrive} />
         <CockpitSwitcher state={dashboard} />
         <EmptyState
           icon="cockpit"
@@ -81,7 +115,11 @@ export function CockpitScreen() {
           actionLabel={connected ? undefined : 'Connect adapter'}
           onAction={connected ? undefined : () => navigation.navigate('Connection')}
         />
-        <Button label={others ? 'Edit layouts and pages' : 'Edit cockpit'} variant="secondary" onPress={() => setEditing(true)} />
+        <Button
+          label={others ? 'Edit layouts and pages' : 'Edit cockpit'}
+          variant="secondary"
+          onPress={() => setEditing(true)}
+        />
       </Screen>
     );
   }
@@ -95,12 +133,17 @@ export function CockpitScreen() {
 
   return (
     <Screen scroll>
+      <Button label="Open Drive" onPress={onDrive} />
       {simulated ? <Badge label="Simulated adapter · not real car data" tone="warn" /> : null}
       <View style={styles.bar}>
         <Text variant="label" tone={polling ? 'live' : 'secondary'} style={styles.status}>
           {status}
         </Text>
-        <Button label={editing ? 'Done' : 'Edit'} variant="secondary" onPress={() => setEditing((v) => !v)} />
+        <Button
+          label={editing ? 'Done' : 'Edit'}
+          variant="secondary"
+          onPress={() => setEditing((v) => !v)}
+        />
       </View>
 
       <View style={styles.bar}>
@@ -119,7 +162,11 @@ export function CockpitScreen() {
       {recording.error ? <Text tone="error">{recording.error}</Text> : null}
 
       {connected && discoveryFailed ? (
-        <Button label="Check supported sensors again" variant="secondary" onPress={() => void retryDiscovery()} />
+        <Button
+          label="Check supported sensors again"
+          variant="secondary"
+          onPress={() => void retryDiscovery()}
+        />
       ) : null}
 
       {editing ? null : <CockpitSwitcher state={dashboard} />}
@@ -143,8 +190,14 @@ export function CockpitScreen() {
         </View>
       )}
 
-      {!connected ? <Button label="Connect adapter" onPress={() => navigation.navigate('Connection')} /> : null}
-      <Button label="Recorded sessions" variant="secondary" onPress={() => navigation.navigate('Sessions')} />
+      {!connected ? (
+        <Button label="Connect adapter" onPress={() => navigation.navigate('Connection')} />
+      ) : null}
+      <Button
+        label="Recorded sessions"
+        variant="secondary"
+        onPress={() => navigation.navigate('Sessions')}
+      />
     </Screen>
   );
 }
