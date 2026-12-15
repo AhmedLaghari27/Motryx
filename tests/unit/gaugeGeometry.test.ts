@@ -1,4 +1,6 @@
-import { arcPath, polar, tickLine, valueToAngle } from '@/utils/gaugeGeometry';
+import { fraction } from '@/core/dashboard/gaugeRange';
+import type { Reading } from '@/types/telemetry';
+import { arcPath, dialPosition, polar, tickLine, valueToAngle } from '@/utils/gaugeGeometry';
 
 describe('gauge geometry', () => {
   it('maps the dial fraction to a 240 degree sweep and clamps', () => {
@@ -28,9 +30,6 @@ describe('gauge geometry', () => {
   });
 });
 
-import { dialPosition } from '@/utils/gaugeGeometry';
-import { fraction } from '@/core/dashboard/gaugeRange';
-import type { Reading } from '@/types/telemetry';
 const reading: Reading = {
   sensorId: 'engine.rpm',
   value: 2400,

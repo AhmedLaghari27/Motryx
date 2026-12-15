@@ -20,14 +20,14 @@ export function spokenReading(
   reading: Reading,
   now: number,
   waiting?: string,
+  decimals = 0,
 ): string {
-  const view = describeReading(reading, now);
+  const view = describeReading(reading, now, decimals);
   const name = reading.sensorId === 'engine.rpm' ? 'Engine speed' : label;
   const valid =
     !waiting &&
     ['live', 'stale'].includes(reading.status) &&
-    typeof reading.value === 'number' &&
-    Number.isFinite(reading.value);
+    (typeof reading.value === 'string' ? reading.value.length > 0 : Number.isFinite(reading.value));
   const source = /simulat/i.test(reading.source)
     ? `from ${reading.source}`
     : /^OBD/i.test(reading.source)

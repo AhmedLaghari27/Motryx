@@ -120,31 +120,31 @@ export function DriveScreen({ onExit }: { onExit?: () => void }) {
       edges={onExit ? ['top', 'bottom', 'left', 'right'] : ['top', 'left', 'right']}
       contentStyle={styles.screen}
     >
-      <View style={styles.toolbar}>
-        {onExit ? <Button label="Cockpit" variant="ghost" onPress={onExit} /> : null}
-        <Text variant="title" style={styles.grow}>
-          Drive
-        </Text>
-        <Button
-          label={glance ? 'Show dials' : 'Glance mode'}
-          variant="secondary"
-          onPress={() => setGlance(!glance)}
-        />
-      </View>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {simulated ? <Badge label="Simulated adapter · not real car data" tone="warn" /> : null}
         <View style={styles.toolbar}>
-          <Text variant="label" tone="secondary">
-            Speed source
+          {onExit ? <Button label="Cockpit" variant="ghost" onPress={onExit} /> : null}
+          <Text variant="title" style={styles.grow}>
+            Drive
           </Text>
-          <Chip label="OBD" selected={source === 'obd'} onPress={() => setSource('obd')} />
-          <Chip label="GPS" selected={source === 'gps'} onPress={() => setSource('gps')} />
           <Button
-            label={settings ? 'Close setup' : 'Dial setup'}
-            variant="ghost"
-            onPress={() => setSettings(!settings)}
+            label={glance ? 'Show dials' : 'Glance mode'}
+            variant="secondary"
+            onPress={() => setGlance(!glance)}
           />
+          <View style={styles.toolbar}>
+            <Text variant="label" tone="secondary">
+              Speed source
+            </Text>
+            <Chip label="OBD" selected={source === 'obd'} onPress={() => setSource('obd')} />
+            <Chip label="GPS" selected={source === 'gps'} onPress={() => setSource('gps')} />
+            <Button
+              label={settings ? 'Close setup' : 'Dial setup'}
+              variant="ghost"
+              onPress={() => setSettings(!settings)}
+            />
+          </View>
         </View>
+        {simulated ? <Badge label="Simulated adapter · not real car data" tone="warn" /> : null}
         {settings ? (
           <View style={[styles.setup, { backgroundColor: colors.surfaceRaised }]}>
             <Text>
@@ -346,7 +346,11 @@ export function Instrument({
     [range, reading.unit, units],
   );
   const valueText = waiting ? '—' : view.valueText;
-  const state = waiting ? `Unknown · ${waiting}` : (view.detail ?? view.statusLabel);
+  const state = waiting
+    ? `Unknown · ${waiting}`
+    : view.detail && !view.detail.startsWith(view.statusLabel)
+      ? `${view.statusLabel} · ${view.detail}`
+      : (view.detail ?? view.statusLabel);
   const tone =
     reading.status === 'live' && !waiting
       ? 'primary'
@@ -384,7 +388,7 @@ export function Instrument({
       style={[
         styles.instrument,
         { backgroundColor: colors.surface, borderColor: colors.border },
-        compact ? styles.compact : { width: size + 8, maxWidth: '100%' },
+        compact ? styles.compact : { width: size + 18, maxWidth: '100%' },
       ]}
     >
       <Text variant="label" tone="secondary">
@@ -429,9 +433,9 @@ export function Instrument({
   );
 }
 const styles = StyleSheet.create({
-  screen: { padding: spacing.sm },
+  screen: { padding: spacing.sm, gap: spacing.sm },
   content: { gap: spacing.md, paddingBottom: spacing.lg },
-  grow: { flex: 1 },
+  grow: { flexGrow: 1, minWidth: 72 },
   toolbar: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.sm },
   instruments: { alignItems: 'center', gap: spacing.md },
   sideBySide: { flexDirection: 'row', justifyContent: 'center', alignItems: 'stretch' },

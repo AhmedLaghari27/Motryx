@@ -71,7 +71,7 @@ export const ReadingTile = React.memo(function ReadingTile({
   return (
     <View
       accessible
-      accessibilityLabel={`${spokenReading(label, reading, now, waiting)}${note ? `, ${note}` : ''}`}
+      accessibilityLabel={`${spokenReading(label, reading, now, waiting, decimals)}${note ? `, ${note}` : ''}`}
       style={[
         styles.tile,
         {

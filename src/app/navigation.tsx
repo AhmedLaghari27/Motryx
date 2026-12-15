@@ -31,12 +31,12 @@ const Tab = createBottomTabNavigator<TabParamList>();
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 // Dev-only screen. Required lazily so release builds never register it.
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const DesignPreviewScreen: React.ComponentType | null = __DEV__
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   ? require('@/dev/DesignPreviewScreen').default
   : null;
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const AdapterSimulatorScreen: React.ComponentType | null = __DEV__
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   ? require('@/dev/AdapterSimulatorScreen').default
   : null;
 

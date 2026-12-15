@@ -39,7 +39,7 @@ export const Dial = React.memo(function Dial({
   const { colors } = useTheme();
   const target = dialPosition(reading, fill, waiting);
   const reduce = useReducedMotion();
-  const position = useSharedValue(reduce ? (target ?? 0) : 0);
+  const position = useSharedValue(reduce || reading.status === 'stale' ? (target ?? 0) : 0);
   const previous = useRef<{ status: string; identity: string; target: number | null } | null>(null);
   const identity = `${reading.sensorId}:${reading.source}`;
   useEffect(() => {
