@@ -62,9 +62,11 @@ export function DriveScreen({ onExit }: { onExit?: () => void }) {
   const pids = useMemo(() => (connected ? drivePids(caps, source) : []), [caps, connected, source]);
   const rpmRange = useMemo(() => ({ min: 0, max: scale.max }), [scale.max]);
   // Preserve usable dial sizes; portrait stacks, landscape puts both on one row.
+  // Leave a text column beside each dial and room for the navigation bar.
+  const column = landscape ? (width - 100) / 2 : width - 16;
   const size = Math.max(
-    180,
-    Math.min(360, landscape ? Math.min((width - 76) / 2, Math.max(180, height - 220)) : width - 64),
+    150,
+    Math.min(320, column - 140, landscape ? height - 244 : (height - 350) / 2),
   );
 
   useFocusEffect(
@@ -326,7 +328,8 @@ export function Instrument({
   compact = false,
 }: InstrumentProps & { reading: Reading; now: number; waiting?: string }) {
   const { colors } = useTheme();
-  const { fontScale } = useWindowDimensions();
+  const { fontScale, width, height } = useWindowDimensions();
+  const inline = !compact && !glance && (width > height ? width >= 680 : width >= 340);
   const largeText = fontScale > 1.3;
   const units = usePreferencesStore((s) => s.prefs.unitSystem);
   const shown = { ...toDisplayReading(reading, units), unit: displayUnit(reading.unit, units) };
@@ -388,12 +391,11 @@ export function Instrument({
       style={[
         styles.instrument,
         { backgroundColor: colors.surface, borderColor: colors.border },
-        compact ? styles.compact : { width: size + 18, maxWidth: '100%' },
+        compact
+          ? styles.compact
+          : [styles.main, width > height && { flexBasis: 0 }, inline && styles.inline],
       ]}
     >
-      <Text variant="label" tone="secondary">
-        {label}
-      </Text>
       {compact || glance ? (
         numbers
       ) : (
@@ -409,26 +411,31 @@ export function Instrument({
           {largeText ? null : numbers}
         </Dial>
       )}
-      {largeText && !compact && !glance ? numbers : null}
-      <Text variant={compact ? 'caption' : 'label'} tone={tone}>
-        {state}
-      </Text>
-      <Text variant="caption" tone="secondary">
-        {readingMetadata(shown, now)}
-      </Text>
-      {!compact && reading.unit === 'rpm' && !glance ? (
+      <View style={inline ? styles.sideInfo : styles.info}>
+        <Text variant="label" tone="secondary">
+          {label}
+        </Text>
+        {largeText && !compact && !glance ? numbers : null}
+        <Text variant={compact ? 'caption' : 'label'} tone={tone}>
+          {state}
+        </Text>
         <Text variant="caption" tone="secondary">
-          Scale × 1,000 rpm
+          {readingMetadata(shown, now)}
         </Text>
-      ) : null}
-      {range &&
-      !waiting &&
-      (reading.status === 'live' || reading.status === 'stale') &&
-      outsideRange(value, range) ? (
-        <Text variant="caption" tone="warn">
-          Outside the gauge range
-        </Text>
-      ) : null}
+        {!compact && reading.unit === 'rpm' && !glance ? (
+          <Text variant="caption" tone="secondary">
+            Scale × 1,000 rpm
+          </Text>
+        ) : null}
+        {range &&
+        !waiting &&
+        (reading.status === 'live' || reading.status === 'stale') &&
+        outsideRange(value, range) ? (
+          <Text variant="caption" tone="warn">
+            Outside the gauge range
+          </Text>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -439,6 +446,10 @@ const styles = StyleSheet.create({
   toolbar: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.sm },
   instruments: { alignItems: 'center', gap: spacing.md },
   sideBySide: { flexDirection: 'row', justifyContent: 'center', alignItems: 'stretch' },
+  main: { alignSelf: 'stretch', flexShrink: 1, flexGrow: 1, flexBasis: 'auto' },
+  inline: { flexDirection: 'row', gap: spacing.sm },
+  sideInfo: { flex: 1, gap: spacing.sm },
+  info: { alignItems: 'center', gap: spacing.xs },
   instrument: {
     borderWidth: 1,
     borderRadius: radius.hero,
